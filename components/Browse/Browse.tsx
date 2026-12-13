@@ -536,8 +536,11 @@ export const Browse: React.FC = () => {
               <>
                 {/* Mobile Filter Toggle */}
                 <button
+                  type="button"
                   onClick={() => setShowMobileFilters(!showMobileFilters)}
-                  className="flex items-center gap-2 rounded-lg border border-glass-border glass-panel px-4 py-3 font-title text-sm text-white md:hidden"
+                  aria-expanded={showMobileFilters}
+                  aria-controls="browse-mobile-filters"
+                  className="flex items-center gap-2 rounded-lg border border-glass-border glass-panel px-4 py-3 font-title text-sm text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
@@ -558,12 +561,20 @@ export const Browse: React.FC = () => {
 
                 {/* Mobile sidebar */}
                 {showMobileFilters && (
-                  <div className="rounded-xl border border-glass-border glass-panel p-6 shadow-sm md:hidden">
+                  <div
+                    id="browse-mobile-filters"
+                    className="rounded-xl border border-glass-border glass-panel p-6 shadow-sm md:hidden"
+                  >
                     <div className="mb-4 flex items-center justify-between">
                       <h2 className="font-title text-base font-semibold">
                         Filters
                       </h2>
-                      <button onClick={() => setShowMobileFilters(false)}>
+                      <button
+                        type="button"
+                        onClick={() => setShowMobileFilters(false)}
+                        aria-label="Close filters"
+                        className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
+                      >
                         <X className="h-5 w-5 text-white/50" />
                       </button>
                     </div>
@@ -574,17 +585,24 @@ export const Browse: React.FC = () => {
             )}
 
             {/* Products area */}
-            <main className="min-h-[400px]">
+            <div className="min-h-[400px]">
               {/* Sort bar */}
               <div className="mb-6 flex flex-col items-start justify-between gap-3 glass-panel px-5 py-4 sm:flex-row sm:items-center">
-                <span className="font-title text-sm font-semibold text-white">
+                <h2
+                  aria-live="polite"
+                  className="font-title text-sm font-semibold text-white"
+                >
                   {productCount} {productCount === 1 ? "product" : "products"}
-                </span>
+                </h2>
                 <div className="flex items-center gap-2.5">
-                  <span className="font-body text-sm text-white/50">
+                  <label
+                    htmlFor="browse-sort"
+                    className="font-body text-sm text-white/60"
+                  >
                     Sort by:
-                  </span>
+                  </label>
                   <select
+                    id="browse-sort"
                     value={filters.sort}
                     onChange={(e) =>
                       setFilters((prev) => ({
@@ -704,7 +722,7 @@ export const Browse: React.FC = () => {
                     </button>
                   </div>
                 )}
-            </main>
+            </div>
           </div>
         </div>
       </div>
@@ -721,7 +739,7 @@ const MarketplaceEmpty: React.FC = () => (
     </h2>
     <p className="mb-6 max-w-sm font-body text-sm text-white/50">
       Sample packs, effect presets and visualizers made by Beeper creators show
-      up here once they're approved.
+      up here once they&apos;re approved.
     </p>
     <Link
       href="/creators"

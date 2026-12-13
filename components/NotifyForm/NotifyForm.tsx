@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { cn } from "@lib/utils";
+import { getStoredUtmParams } from "@hooks/useUtmParams";
 
 const notifyQuestions = [
   {
@@ -119,7 +120,8 @@ export const NotifyForm = () => {
         firstName: firstName,
         lastName: lastName,
         phone: phone,
-        newContact: false
+        newContact: false,
+        utmParams: getStoredUtmParams()
       }),
       headers: {
         "Content-Type": "application/json"
@@ -190,7 +192,7 @@ export const NotifyForm = () => {
         href={`mailto:${process.env.NEXT_PUBLIC_COMPANY_EMAIL}`}
         className="mt-6 block text-center font-body text-sm text-neon-cyan transition-colors hover:underline"
       >
-        Got Questions? We'd love to hear from you.
+        Got Questions? We&apos;d love to hear from you.
       </a>
     </div>
   );

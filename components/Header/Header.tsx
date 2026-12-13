@@ -62,10 +62,6 @@ export const Header: React.FC<HeaderProps> = ({ darkMode }) => {
     return null;
   }
 
-  useEffect(() => {
-    console.log(user && user.data.attributes);
-  }, []);
-
   return (
     <header
       className={cn(

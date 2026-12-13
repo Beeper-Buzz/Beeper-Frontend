@@ -1,6 +1,6 @@
 import React from "react";
-import { useRouter } from "next/router";
 import Link from "next/link";
+import { useRouter } from "next/router";
 import { useQueryClient, useMutation } from "react-query";
 import { Heart, ShoppingCart } from "lucide-react";
 import { motion } from "framer-motion";
@@ -18,7 +18,10 @@ import { ProductMedia } from "@components/ProductMedia";
 export const CardMediaPlaceholder: React.FC<{ glyph?: string }> = ({
   glyph = "Δ"
 }) => (
-  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-neon-cyan/5 via-surface-deep to-neon-magenta/5">
+  <div
+    className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-neon-cyan/5 via-surface-deep to-neon-magenta/5"
+    aria-hidden="true"
+  >
     <span className="font-micro5-charted text-3xl text-white/10">{glyph}</span>
   </div>
 );
@@ -76,74 +79,93 @@ export const ProductCard = ({
     toggleFavorite.mutate(variantId);
   };
 
-  const isFavorited = favoriteCheck?.is_favorited;
+  const isFavorited = !!favoriteCheck?.is_favorited;
+  const name: string = item.attributes.name;
+  // Swatches are colour only; screen readers get the option names instead.
+  const colorNames = (opts || [])
+    .map((opt: { attributes?: { name?: string } }) => opt?.attributes?.name)
+    .filter((n): n is string => !!n);
 
   return (
-    <Link
-      href={`/${item.attributes.slug}`}
-      className="group mt-4 block cursor-pointer no-underline p-2"
-    >
+    // The product name is the card's link; its ::after stretches over the
+    // whole card, so the card is clickable and opens in a new tab, while the
+    // favorite and add-to-cart buttons sit above it (z-10) and stay separate.
+    <div className="group relative mt-4 cursor-pointer rounded-lg has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-neon-cyan/60">
       {/* Image Container */}
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-surface-deep transition-all duration-500 group-hover:shadow-[0_0_18px_rgba(0,255,255,0.25)]">
-        <ProductMedia
-          media={
-            media !== undefined
-              ? media
-              : staticMedia(imgSrc, item.attributes.name)
-          }
-          surface="grid"
-          className="h-full w-full overflow-hidden"
-          mediaClassName="h-full w-full object-cover transition-transform duration-500 ease-expo-out group-hover:scale-105"
-          placeholder={<CardMediaPlaceholder />}
-        />
+        <div className="h-full w-full">
+          <ProductMedia
+            media={
+              media !== undefined
+                ? media
+                : staticMedia(imgSrc, item.attributes.name)
+            }
+            surface="grid"
+            className="h-full w-full overflow-hidden"
+            mediaClassName="h-full w-full object-cover transition-transform duration-500 ease-expo-out group-hover:scale-105"
+            placeholder={<CardMediaPlaceholder />}
+          />
+        </div>
 
         {/* Favorite Button */}
         <button
+          type="button"
           onClick={(e) => handleToggleFavorite(e, item)}
           className={cn(
             "absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border-none backdrop-blur-sm transition-all duration-200",
             "hover:scale-110 active:scale-95",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60",
             isFavorited
               ? "bg-neon-cyan/90 text-black"
               : "bg-surface-deep/80 text-white/50 hover:bg-surface-deep/95 hover:text-neon-cyan"
           )}
-          aria-label={
-            isFavorited ? "Remove from favorites" : "Add to favorites"
-          }
+          aria-label={`Favorite ${name}`}
+          aria-pressed={isFavorited}
         >
           <Heart className={cn("h-4 w-4", isFavorited && "fill-current")} />
         </button>
 
-        {/* Quick Add Overlay */}
-        <div className="absolute inset-x-0 bottom-0 translate-y-full bg-gradient-to-t from-black/60 to-transparent p-3 pt-8 transition-transform duration-300 ease-expo-out group-hover:translate-y-0">
+        {/* Quick Add Overlay: shown on hover, and on keyboard focus too */}
+        <div className="absolute inset-x-0 bottom-0 z-10 translate-y-full bg-gradient-to-t from-black/60 to-transparent p-3 pt-8 transition-transform duration-300 ease-expo-out group-focus-within:translate-y-0 group-hover:translate-y-0">
           <button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
+            type="button"
+            onClick={() =>
               handleAddToCart({
                 variant_id: item.relationships.default_variant.data.id,
                 quantity: 1
-              });
-            }}
-            className="flex w-full items-center justify-center gap-2 rounded-md bg-neon-cyan px-4 py-2.5 font-title text-sm font-medium text-black transition-colors hover:bg-neon-cyan/90"
+              })
+            }
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-neon-cyan px-4 py-2.5 font-title text-sm font-medium text-black transition-colors hover:bg-neon-cyan/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ShoppingCart className="h-4 w-4" />
-            Add to Cart
+            Add to Cart<span className="sr-only">: {name}</span>
           </button>
         </div>
       </div>
 
       {/* Footer */}
       <div className="mt-3 space-y-2">
-        <h4 className="truncate font-title text-base font-medium text-white">
-          {item.attributes.name}
-        </h4>
+        <h3 className="truncate font-title text-base font-medium text-white">
+          <Link
+            href={`/${item.attributes.slug}`}
+            className="text-inherit no-underline after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
+          >
+            {name}
+          </Link>
+        </h3>
         {/* Color Swatches */}
         {opts && opts.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            aria-hidden={colorNames.length > 0 ? undefined : true}
+          >
+            {colorNames.length > 0 && (
+              <span className="sr-only">Colors: {colorNames.join(", ")}</span>
+            )}
             {opts.map((opt: any, index: number) => (
               <span
                 key={`color-${index}`}
+                aria-hidden
                 className="h-3 w-3 rounded-full border border-glass-border"
                 style={{ backgroundColor: opt?.attributes?.presentation }}
               />
@@ -156,7 +178,7 @@ export const ProductCard = ({
           </span>
         </div>
       </div>
-    </Link>
+    </div>
   );
 };
 

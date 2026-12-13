@@ -54,7 +54,7 @@ export const FeaturedShelf: React.FC<FeaturedShelfProps> = ({ featured }) => {
 
   return (
     <motion.section
-      aria-label="Featured"
+      aria-labelledby="featured-shelf-heading"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: 0.15, ease: "easeOut" }}
@@ -62,11 +62,20 @@ export const FeaturedShelf: React.FC<FeaturedShelfProps> = ({ featured }) => {
     >
       {/* Section label */}
       <div className="mb-4 flex items-center gap-3">
-        <span className="font-pressstart text-[10px] tracking-widest text-neon-cyan sm:text-xs">
-          FEATURED
-        </span>
-        <span className="h-px flex-1 bg-gradient-to-r from-neon-cyan/50 via-neon-magenta/30 to-transparent" />
-        <span className="font-ds-digital text-sm tracking-wider text-white/40">
+        <h2
+          id="featured-shelf-heading"
+          className="font-pressstart text-[10px] uppercase tracking-widest text-neon-cyan sm:text-xs"
+        >
+          Featured
+        </h2>
+        <span
+          className="h-px flex-1 bg-gradient-to-r from-neon-cyan/50 via-neon-magenta/30 to-transparent"
+          aria-hidden
+        />
+        <span
+          className="font-ds-digital text-sm tracking-wider text-white/60"
+          aria-hidden
+        >
           {String(featured.data.length).padStart(2, "0")}
         </span>
       </div>
@@ -74,7 +83,7 @@ export const FeaturedShelf: React.FC<FeaturedShelfProps> = ({ featured }) => {
       {/* Hero */}
       <Link
         href={heroHref}
-        className="group glass-panel relative block overflow-hidden no-underline transition-all duration-500 hover:border-neon-cyan/40 hover:shadow-[0_0_28px_rgba(0,255,255,0.18)]"
+        className="group glass-panel relative block overflow-hidden no-underline transition-all duration-500 hover:border-neon-cyan/40 hover:shadow-[0_0_28px_rgba(0,255,255,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
       >
         <div className="grid grid-cols-1 md:grid-cols-12">
           {/* Media */}
@@ -109,9 +118,9 @@ export const FeaturedShelf: React.FC<FeaturedShelfProps> = ({ featured }) => {
 
           {/* Copy */}
           <div className="relative flex flex-col justify-center gap-5 border-t border-glass-border p-6 sm:p-8 md:col-span-5 md:border-l md:border-t-0 lg:p-10">
-            <h2 className="neon-text-magenta font-microtechnic text-base leading-relaxed sm:text-lg lg:text-xl">
+            <h3 className="neon-text-magenta font-microtechnic text-base leading-relaxed sm:text-lg lg:text-xl">
               {hero.attributes?.name}
-            </h2>
+            </h3>
 
             {blurb && (
               <p className="line-clamp-3 font-body text-sm leading-relaxed text-white/60">
@@ -151,7 +160,8 @@ export const FeaturedShelf: React.FC<FeaturedShelfProps> = ({ featured }) => {
                 href={`/${p.attributes?.slug}`}
                 className={cn(
                   "group glass-panel block w-[46%] flex-shrink-0 snap-start overflow-hidden no-underline transition-all duration-500 sm:w-auto",
-                  "hover:-translate-y-0.5 hover:border-neon-cyan/40 hover:shadow-[0_0_18px_rgba(0,255,255,0.2)]"
+                  "hover:-translate-y-0.5 hover:border-neon-cyan/40 hover:shadow-[0_0_18px_rgba(0,255,255,0.2)]",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                 )}
               >
                 <div className="relative">

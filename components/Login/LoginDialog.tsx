@@ -32,13 +32,11 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({
   const queryClient = useQueryClient();
 
   const SubmitButton = () => {
-    const { submitForm, isSubmitting } = useFormikContext();
+    // A plain submit button: the form's onSubmit runs Formik once. Calling submitForm on click
+    // as well submitted twice.
+    const { isSubmitting } = useFormikContext();
     return (
-      <Button
-        onClick={submitForm}
-        disabled={isSubmitting}
-        className="neon-btn w-full"
-      >
+      <Button type="submit" disabled={isSubmitting} className="neon-btn w-full">
         {isSubmitting ? "Logging in..." : "Submit"}
       </Button>
     );
@@ -103,7 +101,10 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({
           {({ handleSubmit }) => (
             <form onSubmit={handleSubmit} className="space-y-4">
               {loginError && (
-                <div className="rounded-lg border border-neon-pink/30 bg-neon-pink/10 p-3 font-body text-sm text-neon-pink">
+                <div
+                  role="alert"
+                  className="rounded-lg border border-neon-pink/30 bg-neon-pink/10 p-3 font-body text-sm text-neon-pink"
+                >
                   {loginError}
                 </div>
               )}
@@ -111,17 +112,23 @@ export const LoginDialog: React.FC<LoginDialogProps> = ({
                 <Field
                   type="email"
                   name="username"
+                  id="login-dialog-email"
                   placeholder="Email"
                   component={FormikInput}
                   label="Email"
+                  autoComplete="email"
+                  aria-required="true"
                 />
               </div>
               <div>
                 <Field
                   name="password"
+                  id="login-dialog-password"
                   placeholder="Password"
                   component={FormikPassword}
                   label="Password"
+                  autoComplete="current-password"
+                  aria-required="true"
                 />
               </div>
               <SubmitButton />

@@ -31,10 +31,12 @@ export const Login = () => {
   }, [router]);
 
   const SubmitButton = () => {
-    const { submitForm, isSubmitting } = useFormikContext();
+    // A plain submit button: the form's onSubmit runs Formik once. Calling submitForm on click
+    // as well submitted twice.
+    const { isSubmitting } = useFormikContext();
     return (
       <Button
-        onClick={submitForm}
+        type="submit"
         disabled={isSubmitting}
         className="neon-btn w-full py-3"
       >
@@ -46,10 +48,11 @@ export const Login = () => {
   return (
     <div className="mx-4 my-6 sm:mx-auto sm:my-10 glass-panel w-full max-w-md p-6 sm:p-10">
       <button
+        type="button"
         onClick={handleBack}
-        className="mb-4 flex items-center gap-1.5 border-none bg-transparent p-0 font-body text-sm text-white/50 transition-colors hover:text-neon-cyan cursor-pointer"
+        className="mb-4 flex items-center gap-1.5 rounded-sm border-none bg-transparent p-0 font-body text-sm text-white/60 transition-colors hover:text-neon-cyan cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back
       </button>
       <h1 className="mb-6 text-center font-microtechnic text-sm text-neon-cyan">
@@ -102,7 +105,10 @@ export const Login = () => {
         {({ handleSubmit }) => (
           <form onSubmit={handleSubmit} className="space-y-4">
             {loginError && (
-              <div className="rounded-lg border border-neon-pink/30 bg-neon-pink/10 p-3 font-body text-sm text-neon-pink">
+              <div
+                role="alert"
+                className="rounded-lg border border-neon-pink/30 bg-neon-pink/10 p-3 font-body text-sm text-neon-pink"
+              >
                 {loginError}
               </div>
             )}
@@ -110,17 +116,23 @@ export const Login = () => {
               <Field
                 type="email"
                 name="username"
+                id="login-email"
                 placeholder="Email"
                 component={FormikInput}
                 label="Email"
+                autoComplete="email"
+                aria-required="true"
               />
             </div>
             <div>
               <Field
                 name="password"
+                id="login-password"
                 placeholder="Password"
                 component={FormikPassword}
                 label="Password"
+                autoComplete="current-password"
+                aria-required="true"
               />
             </div>
             <SubmitButton />

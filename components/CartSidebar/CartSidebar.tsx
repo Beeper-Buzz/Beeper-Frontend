@@ -10,8 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetClose,
-  ScrollArea,
-  Button
+  ScrollArea
 } from "@components/ui";
 import { Loading } from "../Loading";
 import {
@@ -160,6 +159,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
         const quantity = quantities[lineItemId] || lineItem.attributes.quantity;
         const name =
           lineItem.attributes?.name || product?.attributes?.name || "";
+        const itemName = name || "item";
         const displayPrice =
           lineItem.attributes?.display_total ||
           (product?.attributes?.price ? `$${product.attributes.price}` : "");
@@ -182,15 +182,20 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
               {!unavailableLines.some((l) => l.id === lineItemId) && (
                 <>
                   <button
+                    type="button"
+                    aria-label={`Decrease quantity of ${itemName}`}
                     onClick={() =>
                       handleUpdateItemQuantity(lineItemId, quantity - 1)
                     }
-                    className="glass-panel flex h-6 w-6 items-center justify-center !rounded text-white transition-colors hover:text-neon-cyan"
+                    className="glass-panel flex h-6 w-6 items-center justify-center !rounded text-white transition-colors hover:text-neon-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                   >
-                    <Minus className="h-3 w-3" />
+                    <Minus className="h-3 w-3" aria-hidden="true" />
                   </button>
                   <input
                     type="number"
+                    min={1}
+                    inputMode="numeric"
+                    aria-label={`Quantity of ${itemName}`}
                     value={quantity}
                     onChange={(e: any) => {
                       const newQty = parseInt(e.target.value) || 1;
@@ -198,24 +203,28 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                         handleUpdateItemQuantity(lineItemId, newQty);
                       }
                     }}
-                    className="w-8 border-none bg-transparent text-center font-digital7 text-sm text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="w-8 rounded border-none bg-transparent text-center font-digital7 text-sm text-white outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
                   <button
+                    type="button"
+                    aria-label={`Increase quantity of ${itemName}`}
                     onClick={() =>
                       handleUpdateItemQuantity(lineItemId, quantity + 1)
                     }
-                    className="glass-panel flex h-6 w-6 items-center justify-center !rounded text-white transition-colors hover:text-neon-cyan"
+                    className="glass-panel flex h-6 w-6 items-center justify-center !rounded text-white transition-colors hover:text-neon-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                   >
-                    <Plus className="h-3 w-3" />
+                    <Plus className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </>
               )}
               <button
+                type="button"
                 onClick={() => handleRemoveItem(lineItemId)}
-                className="ml-1 flex h-6 w-6 items-center justify-center rounded border-none bg-transparent text-white/40 transition-colors hover:text-neon-pink"
+                className="ml-1 flex h-6 w-6 items-center justify-center rounded border-none bg-transparent text-white/60 transition-colors hover:text-neon-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                 title="Remove item"
+                aria-label={`Remove ${itemName} from cart`}
               >
-                <X className="h-3 w-3" />
+                <X className="h-3 w-3" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -234,10 +243,11 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
     <Sheet open={isVisible} onOpenChange={toggle}>
       <SheetTrigger asChild>
         <button
-          className="cursor-pointer border-none bg-transparent p-1 text-white transition-colors hover:text-neon-cyan outline-none"
+          type="button"
+          className="cursor-pointer rounded border-none bg-transparent p-1 text-white transition-colors hover:text-neon-cyan outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
           aria-label="Open cart"
         >
-          <ShoppingCart className="h-5 w-5" />
+          <ShoppingCart className="h-5 w-5" aria-hidden="true" />
         </button>
       </SheetTrigger>
       <SheetContent
@@ -271,6 +281,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                   Couldn&apos;t load cart
                 </p>
                 <button
+                  type="button"
                   onClick={() => refetchCart()}
                   className="neon-btn text-xs"
                 >
@@ -287,11 +298,12 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                   </span>
                   {item_count > 0 && (
                     <button
+                      type="button"
                       onClick={handleEmptyCart}
-                      className="flex items-center gap-1 rounded border border-neon-pink/30 bg-transparent px-2 py-1 font-title text-[10px] text-neon-pink transition-colors hover:bg-neon-pink/10"
+                      className="flex items-center gap-1 rounded border border-neon-pink/30 bg-transparent px-2 py-1 font-title text-[10px] text-neon-pink transition-colors hover:bg-neon-pink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                     >
-                      <Trash2 className="h-3 w-3" />
-                      Empty
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      Empty<span className="sr-only"> cart</span>
                     </button>
                   )}
                 </div>
@@ -330,6 +342,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                 {/* Actions */}
                 <div className="mt-6 flex flex-col gap-2">
                   <button
+                    type="button"
                     className="neon-btn w-full text-center text-xs"
                     onClick={() => {
                       toggle();
@@ -340,6 +353,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                   </button>
                   {user ? (
                     <button
+                      type="button"
                       className="neon-btn w-full text-center text-xs disabled:pointer-events-none disabled:opacity-50"
                       disabled={hasUnavailable}
                       onClick={() => {
@@ -352,6 +366,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                   ) : (
                     <>
                       <button
+                        type="button"
                         className="neon-btn w-full text-center text-xs disabled:pointer-events-none disabled:opacity-50"
                         disabled={hasUnavailable}
                         onClick={() => {
@@ -362,6 +377,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                         Checkout as Guest
                       </button>
                       <button
+                        type="button"
                         className="neon-btn w-full text-center text-xs"
                         onClick={() => {
                           toggle();
@@ -371,6 +387,7 @@ export const CartSidebar = ({ isVisible, toggle }: Props) => {
                         Login
                       </button>
                       <button
+                        type="button"
                         className="neon-btn w-full text-center text-xs"
                         onClick={() => {
                           toggle();

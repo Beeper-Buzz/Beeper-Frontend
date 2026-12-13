@@ -289,7 +289,7 @@ const CheckoutForm = () => {
             {imageUrl && (
               <img
                 src={imageUrl}
-                alt={name}
+                alt=""
                 className="h-14 w-14 rounded-md bg-surface-deep object-cover"
               />
             )}
@@ -527,6 +527,7 @@ const CheckoutForm = () => {
                   <input
                     type="email"
                     id="email"
+                    autoComplete="email"
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
@@ -539,11 +540,18 @@ const CheckoutForm = () => {
 
               {/* Payment Method */}
               <section className="glass-panel p-6">
-                <h2 className="mb-4 font-pressstart text-[10px] text-neon-cyan">
+                <h2
+                  id="payment-method-heading"
+                  className="mb-4 font-pressstart text-[10px] text-neon-cyan"
+                >
                   Payment Method
                 </h2>
                 {paymentMethods?.data?.length > 0 ? (
-                  <div className="space-y-2">
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="payment-method-heading"
+                    className="space-y-2"
+                  >
                     {paymentMethods.data.map((method: any) => (
                       <label
                         key={method.id}
@@ -576,9 +584,13 @@ const CheckoutForm = () => {
                   Card Details
                 </h2>
                 <div>
-                  <label className={labelClass}>Card Information *</label>
+                  {/* Stripe focuses the card field when its label is clicked. */}
+                  <label htmlFor="card-element" className={labelClass}>
+                    Card Information *
+                  </label>
                   <div className="rounded-lg border border-glass-border bg-surface-deep p-3">
                     <CardElement
+                      id="card-element"
                       options={{
                         style: {
                           base: {
@@ -609,6 +621,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="firstName"
+                        autoComplete="shipping given-name"
                         name="firstName"
                         value={formData.firstName}
                         onChange={handleInputChange}
@@ -623,6 +636,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="lastName"
+                        autoComplete="shipping family-name"
                         name="lastName"
                         value={formData.lastName}
                         onChange={handleInputChange}
@@ -638,6 +652,7 @@ const CheckoutForm = () => {
                     <input
                       type="text"
                       id="address1"
+                      autoComplete="shipping address-line1"
                       name="address1"
                       value={formData.address1}
                       onChange={handleInputChange}
@@ -653,6 +668,7 @@ const CheckoutForm = () => {
                     <input
                       type="text"
                       id="address2"
+                      autoComplete="shipping address-line2"
                       name="address2"
                       value={formData.address2}
                       onChange={handleInputChange}
@@ -667,6 +683,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="city"
+                        autoComplete="shipping address-level2"
                         name="city"
                         value={formData.city}
                         onChange={handleInputChange}
@@ -681,6 +698,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="state"
+                        autoComplete="shipping address-level1"
                         name="state"
                         value={formData.state}
                         onChange={handleInputChange}
@@ -698,6 +716,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="zipcode"
+                        autoComplete="shipping postal-code"
                         name="zipcode"
                         value={formData.zipcode}
                         onChange={handleInputChange}
@@ -711,6 +730,7 @@ const CheckoutForm = () => {
                       </label>
                       <select
                         id="country"
+                        autoComplete="shipping country"
                         name="country"
                         value={formData.country}
                         onChange={handleInputChange}
@@ -729,6 +749,7 @@ const CheckoutForm = () => {
                     <input
                       type="tel"
                       id="phone"
+                      autoComplete="shipping tel"
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
@@ -744,10 +765,17 @@ const CheckoutForm = () => {
                 estimatedShipping?.data &&
                 estimatedShipping.data.length > 0 && (
                   <section className="glass-panel p-6">
-                    <h2 className="mb-4 font-pressstart text-[10px] text-neon-cyan">
+                    <h2
+                      id="shipping-method-heading"
+                      className="mb-4 font-pressstart text-[10px] text-neon-cyan"
+                    >
                       Shipping Method
                     </h2>
-                    <div className="space-y-2">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby="shipping-method-heading"
+                      className="space-y-2"
+                    >
                       {estimatedShipping.data.map((rate: any) => (
                         <label
                           key={rate.attributes.shipping_method_id}
@@ -817,6 +845,7 @@ const CheckoutForm = () => {
                         <input
                           type="text"
                           id="billFirstName"
+                          autoComplete="billing given-name"
                           name="billFirstName"
                           value={formData.billFirstName}
                           onChange={handleInputChange}
@@ -831,6 +860,7 @@ const CheckoutForm = () => {
                         <input
                           type="text"
                           id="billLastName"
+                          autoComplete="billing family-name"
                           name="billLastName"
                           value={formData.billLastName}
                           onChange={handleInputChange}
@@ -846,6 +876,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="billAddress1"
+                        autoComplete="billing address-line1"
                         name="billAddress1"
                         value={formData.billAddress1}
                         onChange={handleInputChange}
@@ -860,6 +891,7 @@ const CheckoutForm = () => {
                       <input
                         type="text"
                         id="billAddress2"
+                        autoComplete="billing address-line2"
                         name="billAddress2"
                         value={formData.billAddress2}
                         onChange={handleInputChange}
@@ -874,6 +906,7 @@ const CheckoutForm = () => {
                         <input
                           type="text"
                           id="billCity"
+                          autoComplete="billing address-level2"
                           name="billCity"
                           value={formData.billCity}
                           onChange={handleInputChange}
@@ -888,6 +921,7 @@ const CheckoutForm = () => {
                         <input
                           type="text"
                           id="billState"
+                          autoComplete="billing address-level1"
                           name="billState"
                           value={formData.billState}
                           onChange={handleInputChange}
@@ -904,6 +938,7 @@ const CheckoutForm = () => {
                         <input
                           type="text"
                           id="billZipcode"
+                          autoComplete="billing postal-code"
                           name="billZipcode"
                           value={formData.billZipcode}
                           onChange={handleInputChange}
@@ -917,6 +952,7 @@ const CheckoutForm = () => {
                         </label>
                         <select
                           id="billCountry"
+                          autoComplete="billing country"
                           name="billCountry"
                           value={formData.billCountry}
                           onChange={handleInputChange}
@@ -935,6 +971,7 @@ const CheckoutForm = () => {
                       <input
                         type="tel"
                         id="billPhone"
+                        autoComplete="billing tel"
                         name="billPhone"
                         value={formData.billPhone}
                         onChange={handleInputChange}
@@ -949,6 +986,7 @@ const CheckoutForm = () => {
               {/* Error */}
               {error && (
                 <div
+                  role="alert"
                   className="glass-panel border-neon-pink/30 px-4 py-3 font-title text-sm text-neon-pink"
                   style={{ borderColor: "rgba(255, 20, 147, 0.3)" }}
                 >
@@ -996,6 +1034,7 @@ const CheckoutForm = () => {
                     <input
                       type="text"
                       id="coupon"
+                      autoComplete="off"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
                       placeholder="Enter code"
@@ -1016,8 +1055,9 @@ const CheckoutForm = () => {
                     <div className="mt-2 flex items-center gap-2 font-title text-xs text-neon-lime">
                       Coupon applied! Discount: {promo_total}
                       <button
+                        type="button"
                         onClick={handleRemoveCoupon}
-                        className="border-none bg-transparent text-xs text-neon-pink underline"
+                        className="border-none bg-transparent text-xs text-neon-pink underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                       >
                         Remove
                       </button>

@@ -67,14 +67,19 @@ export const MarketplaceCard: React.FC<MarketplaceCardProps> = ({
       <div
         className={cn(
           "glass-panel group relative overflow-hidden rounded-xl transition-all duration-300",
-          "hover:border-neon-magenta/40 hover:shadow-[0_0_20px_rgba(255,0,255,0.15)]"
+          "hover:border-neon-magenta/40 hover:shadow-[0_0_20px_rgba(255,0,255,0.15)]",
+          "has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-neon-cyan/60"
         )}
       >
-        <Link href={`/${attrs.slug}`} className="block no-underline">
+        <Link
+          href={`/${attrs.slug}`}
+          className="block no-underline focus-visible:outline-none"
+        >
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-deep">
             <ProductMedia
               media={media}
               surface="grid"
+              decorative
               className="absolute inset-0"
               mediaClassName="h-full w-full object-cover"
               placeholder={placeholder}
