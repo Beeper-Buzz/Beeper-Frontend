@@ -87,7 +87,10 @@ export const DigitalBlock: React.FC<{
           src={audio}
           className="mt-3 h-9 w-full"
           aria-label="Audio preview"
-        />
+        >
+          {/* A short preview clip with no speech; there is no caption file to point at. */}
+          <track kind="captions" />
+        </audio>
       )}
 
       {free && (

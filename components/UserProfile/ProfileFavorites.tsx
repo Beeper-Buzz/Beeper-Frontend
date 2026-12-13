@@ -23,6 +23,11 @@ export const ProfileFavorites = ({ favorites }: ProfileFavoritesProps) => {
         <div
           key={favorite.id}
           onClick={() => router.push(`/${favorite.slug}`)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") router.push(`/${favorite.slug}`);
+          }}
+          role="link"
+          tabIndex={0}
           className="group cursor-pointer overflow-hidden rounded-xl border border-glass-border glass-panel transition-all hover:-translate-y-0.5 hover:shadow-md"
         >
           <div className="aspect-square bg-muted" />

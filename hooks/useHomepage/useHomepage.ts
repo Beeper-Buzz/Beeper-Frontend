@@ -59,7 +59,7 @@ export function parseSettings(settings: any): any {
         const json = settings
           .replace(/"=>/g, '":')
           .replace(/([,{])\s*"([a-zA-Z0-9_]+)":/g, '$1"$2":') // ensure keys are quoted
-          .replace(/:([\s\d\w\[\{\"])/g, ": $1");
+          .replace(/:([\s\d\w[{"])/g, ": $1");
         return JSON.parse(json);
       } catch {
         return {};

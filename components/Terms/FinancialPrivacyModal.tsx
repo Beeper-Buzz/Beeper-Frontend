@@ -122,7 +122,7 @@ export const FinancialPrivacyModal = () => {
             <tr className="fp-modal-table-content three">
               <td className="left">
                 <p>
-                  <b>For our affiliates' everyday business purposes –</b>
+                  <b>For our affiliates&apos; everyday business purposes –</b>
                 </p>
                 information about your transactions and experiences
               </td>
@@ -132,7 +132,7 @@ export const FinancialPrivacyModal = () => {
             <tr className="fp-modal-table-content three">
               <td className="left">
                 <p>
-                  <b>For our affiliates' everyday business purposes –</b>
+                  <b>For our affiliates&apos; everyday business purposes –</b>
                 </p>
                 information about your creditworthiness
               </td>
@@ -256,7 +256,7 @@ export const FinancialPrivacyModal = () => {
             </tr>
             <tr className="tr-white tr-col-2">
               <td>
-                <strong>Why can't I limit all sharing?</strong>
+                <strong>Why can&apos;t I limit all sharing?</strong>
               </td>
               <td>
                 Federal law gives you the right to limit only

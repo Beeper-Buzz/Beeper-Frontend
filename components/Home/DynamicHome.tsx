@@ -258,7 +258,7 @@ export const DynamicHome = ({
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
-    video.play().catch(() => {});
+    video.play().catch(() => undefined);
   }, []);
 
   if (error) {
