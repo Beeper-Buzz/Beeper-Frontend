@@ -162,8 +162,11 @@ class MyDocument extends Document {
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: OpenGraphObject }}
           />
-          {/* Stripe — defer until needed (checkout page loads it) */}
-          <script src="https://js.stripe.com/v3/" defer></script>
+          {/* Checkout loads Stripe.js itself (loadStripe from @stripe/stripe-js/pure); this early
+              copy is skipped on review link pages so Stripe never sees their token. */}
+          {!privatePage && (
+            <script src="https://js.stripe.com/v3/" defer></script>
+          )}
           {/* Analytics — all async/defer, non-blocking */}
           <script
             async
