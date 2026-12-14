@@ -62,10 +62,6 @@ export const Header: React.FC<HeaderProps> = ({ darkMode }) => {
     return null;
   }
 
-  useEffect(() => {
-    console.log(user && user.data.attributes);
-  }, []);
-
   return (
     <header
       className={cn(
@@ -84,12 +80,7 @@ export const Header: React.FC<HeaderProps> = ({ darkMode }) => {
 
         {/* Center - Beeper Logo (hidden on homepage) */}
         {!isHomepage && (
-          <div
-            className="relative z-[3] flex cursor-pointer items-center justify-center"
-            onClick={() => {
-              window.location.href = "/";
-            }}
-          >
+          <div className="relative z-[3] flex items-center justify-center">
             <a
               href="/"
               className="no-underline opacity-[0.77] transition-all duration-500 hover:opacity-100 hover:drop-shadow-[0_0_12px_rgba(0,255,255,0.5)] flex flex-col items-center gap-0"

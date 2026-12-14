@@ -81,7 +81,7 @@ const StoreReviewTestimonialsInner = ({
             A selection of recent 4★ and 5★ reviews.{" "}
             <Link
               href="/reviews"
-              className="text-white underline underline-offset-4 hover:text-neon-cyan"
+              className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 text-white underline underline-offset-4 hover:text-neon-cyan"
             >
               {total > 0
                 ? `Read all ${pluralize(total, "review")}`

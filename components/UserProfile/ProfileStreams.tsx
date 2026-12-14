@@ -37,7 +37,6 @@ export const ProfileStreams = ({ streams }: ProfileStreamsProps) => {
         >
           <div className="relative aspect-video bg-surface-deep">
             {stream.thumbnail_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={stream.thumbnail_url}
                 alt={stream.title}

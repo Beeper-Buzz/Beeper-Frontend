@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { IProducts } from "@spree/storefront-api-v2-sdk/types/interfaces/Product";
 import { useRouter } from "next/router";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "react-query";
 import { Minus, Plus, X, Trash2 } from "lucide-react";
-import { Button } from "@components/ui";
 import {
   useCart,
   useUnavailableCartLines,
@@ -148,6 +148,8 @@ export const Cart = () => {
             : null;
 
           const lineItemId = lineItem.id;
+          const itemName =
+            lineItem.attributes?.name || product?.attributes?.name || "item";
           const quantity =
             quantities[lineItemId] || lineItem.attributes.quantity;
 
@@ -176,7 +178,10 @@ export const Cart = () => {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <span className="font-micro5-charted text-2xl text-neon-cyan/30">
+                    <span
+                      aria-hidden="true"
+                      className="font-micro5-charted text-2xl text-neon-cyan/30"
+                    >
                       ?
                     </span>
                   )}
@@ -189,7 +194,7 @@ export const Cart = () => {
                       {name}
                     </h3>
                     {optionsText && (
-                      <p className="mt-0.5 font-title text-xs text-white/50">
+                      <p className="mt-0.5 font-title text-xs text-white/60">
                         {optionsText}
                       </p>
                     )}
@@ -206,23 +211,34 @@ export const Cart = () => {
                       }`}
                     >
                       <button
+                        type="button"
+                        aria-label={`Decrease quantity of ${itemName}`}
                         onClick={() =>
                           handleUpdateItemQuantity(lineItemId, quantity - 1)
                         }
-                        className="glass-panel flex h-7 w-7 items-center justify-center !rounded-md text-white transition-colors hover:text-neon-cyan"
+                        className="glass-panel flex h-7 w-7 items-center justify-center !rounded-md text-white transition-colors hover:text-neon-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                       >
-                        <Minus className="h-3 w-3" />
+                        <Minus className="h-3 w-3" aria-hidden="true" />
                       </button>
-                      <span className="w-8 text-center font-digital7 text-base text-white">
+                      <span
+                        aria-live="polite"
+                        aria-atomic="true"
+                        className="w-8 text-center font-digital7 text-base text-white"
+                      >
+                        <span className="sr-only">
+                          Quantity of {itemName}:{" "}
+                        </span>
                         {quantity}
                       </span>
                       <button
+                        type="button"
+                        aria-label={`Increase quantity of ${itemName}`}
                         onClick={() =>
                           handleUpdateItemQuantity(lineItemId, quantity + 1)
                         }
-                        className="glass-panel flex h-7 w-7 items-center justify-center !rounded-md text-white transition-colors hover:text-neon-cyan"
+                        className="glass-panel flex h-7 w-7 items-center justify-center !rounded-md text-white transition-colors hover:text-neon-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                       >
-                        <Plus className="h-3 w-3" />
+                        <Plus className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </div>
 
@@ -232,11 +248,13 @@ export const Cart = () => {
                         {displayPrice}
                       </span>
                       <button
+                        type="button"
                         onClick={() => handleRemoveItem(lineItemId)}
-                        className="flex h-7 w-7 items-center justify-center rounded-md border-none bg-transparent text-white/40 transition-colors hover:text-neon-pink"
+                        className="flex h-7 w-7 items-center justify-center rounded-md border-none bg-transparent text-white/60 transition-colors hover:text-neon-pink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                         title="Remove item"
+                        aria-label={`Remove ${itemName} from cart`}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -249,12 +267,21 @@ export const Cart = () => {
     return null;
   };
 
-  if (isLoading) return <Loading />;
+  if (isLoading)
+    return (
+      <>
+        <h1 className="sr-only">Cart</h1>
+        <Loading />
+      </>
+    );
   if (isError)
     return (
-      <p className="p-8 text-center text-destructive">
-        Error: {(error as any).message}
-      </p>
+      <>
+        <h1 className="sr-only">Cart</h1>
+        <p role="alert" className="p-8 text-center text-destructive">
+          Error: {(error as any).message}
+        </p>
+      </>
     );
 
   const {
@@ -267,13 +294,14 @@ export const Cart = () => {
   if (item_count === 0 && cartData !== undefined) {
     return (
       <div
-        className="flex min-h-[60vh] items-center justify-center"
+        className="flex min-h-[60vh] flex-col items-center justify-center"
         style={{
           background:
             "linear-gradient(180deg, #0A0020 0%, #1a0040 50%, #0A0020 100%)"
         }}
       >
-        <p className="font-pressstart text-xs leading-relaxed text-white/40">
+        <h1 className="sr-only">Cart</h1>
+        <p className="font-pressstart text-xs leading-relaxed text-white/60">
           Your cart is empty
         </p>
       </div>
@@ -290,9 +318,9 @@ export const Cart = () => {
         }}
       >
         <div className="section-container">
-          <h2 className="neon-text-cyan mb-8 font-microtechnic text-lg">
+          <h1 className="neon-text-cyan mb-8 font-microtechnic text-lg">
             Cart
-          </h2>
+          </h1>
 
           <div className="mb-6 flex items-center justify-between">
             <span className="font-micro5 text-sm text-white/60">
@@ -343,6 +371,7 @@ export const Cart = () => {
           <div className="mt-8 flex flex-wrap gap-3">
             {user ? (
               <button
+                type="button"
                 onClick={() => router.push("/checkout")}
                 disabled={hasUnavailable}
                 className="neon-btn disabled:pointer-events-none disabled:opacity-50"
@@ -352,24 +381,19 @@ export const Cart = () => {
             ) : (
               <>
                 <button
+                  type="button"
                   onClick={() => router.push("/checkout")}
                   disabled={hasUnavailable}
                   className="neon-btn disabled:pointer-events-none disabled:opacity-50"
                 >
                   Checkout as Guest
                 </button>
-                <button
-                  onClick={() => router.push("/login")}
-                  className="neon-btn"
-                >
+                <Link href="/login" className="neon-btn no-underline">
                   Login
-                </button>
-                <button
-                  onClick={() => router.push("/signup")}
-                  className="neon-btn"
-                >
+                </Link>
+                <Link href="/signup" className="neon-btn no-underline">
                   Sign Up
-                </button>
+                </Link>
               </>
             )}
           </div>

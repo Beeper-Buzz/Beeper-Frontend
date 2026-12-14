@@ -25,7 +25,7 @@ const withResponsiveContext = (App: any, req: any) => {
     const isMobile = device.type === "mobile";
     return { width: isMobile ? 767 : 768 };
   })();
-  return (props: any) =>
+  const WithResponsiveContext = (props: any) =>
     typeof window !== "undefined" ? (
       <App {...props} />
     ) : (
@@ -37,6 +37,8 @@ const withResponsiveContext = (App: any, req: any) => {
         </ResponsiveContext.Provider>
       ) as React.ReactElement)
     );
+  WithResponsiveContext.displayName = "WithResponsiveContext";
+  return WithResponsiveContext;
 };
 
 class MyDocument extends Document {
@@ -56,7 +58,7 @@ class MyDocument extends Document {
     const { page, props: nextProps } = this.props.__NEXT_DATA__;
     const robots = robotsContent(page, nextProps?.pageProps);
     // Review link pages carry a secret token in the URL: GA gets a redacted URL, and the
-    // Facebook pixel doesn't load at all (config/tracking.ts).
+    // Facebook pixel and CRM tracking script don't load at all (config/tracking.ts).
     const privatePage = tracking.isPrivatePage(page);
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://beeper.buzz";
     const siteTitle =
@@ -103,7 +105,7 @@ class MyDocument extends Document {
       `;
 
     return (
-      <Html className="dark">
+      <Html lang={process.env.NEXT_PUBLIC_SITE_LANG || "en"} className="dark">
         <Head>
           <meta charSet="utf-8" />
           <meta name="description" content={siteDesc} />
@@ -191,15 +193,21 @@ class MyDocument extends Document {
             defer
             src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY}&libraries=places`}
           />
+          {/* Facebook pixel and CRM tracking stay off review-link pages (config/tracking.ts). */}
           {!privatePage && (
             <>
               <script
                 dangerouslySetInnerHTML={{ __html: FacebookPixelObject }}
               />
+              <script
+                src="https://crm-api.instinct.is/js/external-tracking.js"
+                data-tracking-id={process.env.NEXT_PUBLIC_GHL_TRACKING_ID}
+              />
               <noscript>
                 <img
                   height="1"
                   width="1"
+                  alt=""
                   style={{ display: "none" }}
                   src={`https://www.facebook.com/tr?id=${tracking.FB_PIXEL_ID}&ev=PageView&noscript=1`}
                 />

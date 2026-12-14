@@ -25,10 +25,10 @@ import { pickGridMedia } from "@lib/productMedia";
 function parseSettings(settings: any): any {
   if (typeof settings === "string") {
     try {
-      let json = settings
+      const json = settings
         .replace(/"=>/g, '":')
         .replace(/([,{])\s*"([a-zA-Z0-9_]+)":/g, '$1"$2":')
-        .replace(/:([\s\d\w\[\{\"])/g, ": $1");
+        .replace(/:([\s\d\w[{"])/g, ": $1");
       return JSON.parse(json);
     } catch {
       return {};
@@ -60,7 +60,16 @@ const SectionRenderers: Record<
     );
   },
 
-  live_streams: ({ section }) => {
+  // The admin's store links, shown where the section sits in the admin's
+  // order. Renders nothing when no link resolves or the visitor came from the
+  // app. The links themselves come from useAppPresence, not from `section`.
+  app_links: () => <AppCallout variant="section" />,
+
+  // Rendered above the header on every page by <AppCallout variant="bar" />
+  // in pages/_app.tsx, not in the homepage flow.
+  announcement_bar: () => null,
+
+  live_streams: function LiveStreamsSection({ section }) {
     const { data: streamsData } = useStreams(1);
     if (!streamsData?.response_data || streamsData.response_data.length === 0)
       return null;
@@ -72,7 +81,7 @@ const SectionRenderers: Record<
     );
   },
 
-  products: ({ section }) => {
+  products: function ProductsSection({ section }) {
     const sectionSettings =
       parseSettings(section.settings?.settings) ||
       parseSettings(section.settings) ||
@@ -122,7 +131,7 @@ const SectionRenderers: Record<
         }
       ]
     };
-    return <VideoJS options={videoOptions} onReady={() => {}} />;
+    return <VideoJS options={videoOptions} onReady={() => undefined} />;
   },
 
   custom: ({ section }) => {
@@ -252,7 +261,7 @@ export const DynamicHome = ({
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
     video.setAttribute("webkit-playsinline", "");
-    video.play().catch(() => {});
+    video.play().catch(() => undefined);
   }, []);
 
   if (error) {

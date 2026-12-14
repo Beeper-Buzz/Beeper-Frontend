@@ -63,7 +63,7 @@ export const AllDone = ({
       <p className="m-0 font-body text-sm text-foreground">
         <Link
           href="/signup"
-          className="underline underline-offset-4 hover:text-neon-cyan"
+          className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 underline underline-offset-4 hover:text-neon-cyan"
         >
           Create an account with this email to collect points next time
         </Link>

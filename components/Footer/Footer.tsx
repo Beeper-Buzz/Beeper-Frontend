@@ -90,7 +90,8 @@ export const Footer: React.FC<FootProps> = ({ classes, footerData }) => {
       <div className="flex items-center justify-center">
         <Link
           href="/"
-          className="no-underline text-white transition-opacity hover:opacity-80"
+          aria-label="Beeper home"
+          className="rounded-md no-underline text-white transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
         >
           <AnimatedLogo
             className="h-[50px] w-auto"

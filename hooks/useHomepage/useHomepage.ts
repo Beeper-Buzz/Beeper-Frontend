@@ -24,7 +24,9 @@ export interface HomepageSection {
     | "newsletter"
     | "video"
     | "custom"
-    | "live_streams";
+    | "live_streams"
+    | "announcement_bar"
+    | "app_links";
   content: string;
   position: number;
   is_visible: boolean;
@@ -54,10 +56,10 @@ export function parseSettings(settings: any): any {
     } catch {
       try {
         // Try to convert Ruby hash rocket to JSON colon, add quotes, and parse
-        let json = settings
+        const json = settings
           .replace(/"=>/g, '":')
           .replace(/([,{])\s*"([a-zA-Z0-9_]+)":/g, '$1"$2":') // ensure keys are quoted
-          .replace(/:([\s\d\w\[\{\"])/g, ": $1");
+          .replace(/:([\s\d\w[{"])/g, ": $1");
         return JSON.parse(json);
       } catch {
         return {};

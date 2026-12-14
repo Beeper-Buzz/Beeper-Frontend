@@ -32,6 +32,8 @@
  * `npm i -g playwright`) and its Chromium (`npx playwright install chromium`).
  * Other env: E2E_HEADED=1 to watch, E2E_ONLY=<substring> to run some checks.
  */
+// A plain Node (CommonJS) script, run without a bundler: require() is the module system here.
+/* eslint-disable @typescript-eslint/no-var-requires */
 const { spawn } = require("child_process");
 const http = require("http");
 const path = require("path");
@@ -1299,7 +1301,7 @@ const CHECKS = [
     }
   },
   {
-    name: "review link page: private headers, no Facebook pixel, redacted GA path",
+    name: "review link page: private headers, no Facebook pixel or CRM script, redacted GA path",
     run: async () => {
       const { status, headers, html } = await fetchPage(
         `/review/${REVIEW_TOKEN}?item=53&rating=5`
@@ -1309,10 +1311,12 @@ const CHECKS = [
       assert.strictEqual(headers["referrer-policy"], "no-referrer");
       assert.match(headers["cache-control"] || "", /no-store/);
       assert.ok(!/fbq\(|facebook\.com\/tr/.test(html), "no Facebook pixel");
+      assert.ok(!/external-tracking\.js/.test(html), "no CRM tracking script");
       assert.match(html, /\/review\/\[token\]/, "GA gets /review/[token]");
-      // The PDP still loads the pixel (when one is configured).
+      // The PDP still loads the pixel (when one is configured) and the CRM script.
       const pdp = await fetchPage(`/${SLUG}`);
       assert.match(pdp.html, /fbq\(/);
+      assert.match(pdp.html, /external-tracking\.js/);
     }
   },
   {

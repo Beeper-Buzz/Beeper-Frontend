@@ -355,7 +355,7 @@ export const LogoBlob = ({
         setEnergy(0);
         setBass(0);
         setIsPlaying(false);
-        ctx.close().catch(() => {});
+        ctx.close().catch(() => undefined);
         audioRef.current = null;
       });
 
@@ -383,7 +383,7 @@ export const LogoBlob = ({
         setEnergy(0);
         setBass(0);
         setIsPlaying(false);
-        result.ctx.close().catch(() => {});
+        result.ctx.close().catch(() => undefined);
         audioRef.current = null;
       }, 2500);
     }
@@ -402,13 +402,19 @@ export const LogoBlob = ({
   useEffect(() => {
     return () => {
       cancelAnimationFrame(rafRef.current);
-      audioRef.current?.ctx.close().catch(() => {});
+      audioRef.current?.ctx.close().catch(() => undefined);
     };
   }, []);
 
   const handleBlobClick = () => {
     triggerSonic();
     toggle(!open);
+  };
+  const onActivateKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleBlobClick();
+    }
   };
 
   if (isAnimated) {
@@ -446,6 +452,10 @@ export const LogoBlob = ({
             transition: "transform 0.06s ease-out"
           }}
           onClick={handleBlobClick}
+          onKeyDown={onActivateKey}
+          role="button"
+          tabIndex={0}
+          aria-label="Play logo sound"
         >
           <AnimatedLogo showTagline={showTagline} animate={animateLetters} />
         </div>
@@ -461,13 +471,18 @@ export const LogoBlob = ({
       >
         <StaticBlobSvg filterId="blur-default" onClick={handleBlobClick} />
       </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className="w-[90%] h-auto -mt-10 relative sm:w-auto sm:h-[160px]"
-        src={logoPath}
-        alt=""
+      <button
+        type="button"
+        aria-label="Play logo sound"
         onClick={handleBlobClick}
-      />
+        className="relative -mt-10 w-[90%] border-0 bg-transparent p-0 sm:w-auto"
+      >
+        <img
+          className="h-auto w-full sm:h-[160px] sm:w-auto"
+          src={logoPath}
+          alt=""
+        />
+      </button>
     </>
   );
 };

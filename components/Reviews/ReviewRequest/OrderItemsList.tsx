@@ -60,7 +60,7 @@ export const OrderItemsList = ({
             {linkProducts && item.slug ? (
               <Link
                 href={`/${item.slug}`}
-                className="truncate font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
+                className="truncate rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
               >
                 {item.name}
               </Link>

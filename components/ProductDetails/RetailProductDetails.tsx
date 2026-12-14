@@ -39,6 +39,7 @@ import { buildGallery } from "../../lib/productMedia";
 import { digitalKindOf } from "../../lib/marketplace";
 import { DigitalBlock } from "./DigitalBlock";
 import { AppCallout } from "../AppCallout";
+import { productArrowDirection } from "../../lib/arrowKeyNav";
 import { useWholesaleMode } from "../../hooks/useWholesaleMode";
 import { ProductJsonLd, RatingSummary, ReviewsSection } from "../Reviews";
 
@@ -241,42 +242,20 @@ export const RetailProductDetails = ({
   });
 
   const handleKeyPress = (event: KeyboardEvent) => {
-    const thisProductId = thisProduct?.data?.id;
-    const productId: number = parseInt(`${thisProductId}`);
-    const { key } = event;
-
-    switch (key) {
-      case "ArrowLeft":
-        const prevProductId = productId - 1;
-        if (randomNextProductId) {
-          fetchProduct(`${prevProductId}`)
-            .then((nextProduct) => {
-              router.push(`/${nextProduct?.data?.attributes?.slug}`);
-            })
-            .catch(() => {
-              fetchProduct(randomNextProductId).then((nextProduct) => {
-                router.push(`/${nextProduct?.data?.attributes?.slug}`);
-              });
-            });
-        }
-        break;
-      case "ArrowRight":
-        const nextProductId = productId + 1;
-        if (randomNextProductId) {
-          fetchProduct(`${nextProductId}`)
-            .then((nextProduct) => {
-              router.push(`/${nextProduct?.data?.attributes?.slug}`);
-            })
-            .catch(() => {
-              fetchProduct(randomNextProductId).then((nextProduct) => {
-                router.push(`/${nextProduct?.data?.attributes?.slug}`);
-              });
-            });
-        }
-        break;
-      default:
-        break;
-    }
+    // Left / Right step through products, but not while focus is in a field,
+    // a slider or a carousel, or a dialog (the gallery lightbox) is open.
+    const direction = productArrowDirection(event, document);
+    if (!direction || !randomNextProductId) return;
+    const productId: number = parseInt(`${thisProduct?.data?.id}`);
+    fetchProduct(`${productId + direction}`)
+      .then((nextProduct) => {
+        router.push(`/${nextProduct?.data?.attributes?.slug}`);
+      })
+      .catch(() => {
+        fetchProduct(randomNextProductId).then((nextProduct) => {
+          router.push(`/${nextProduct?.data?.attributes?.slug}`);
+        });
+      });
   };
 
   // Initialize addItem when product loads
@@ -387,7 +366,11 @@ export const RetailProductDetails = ({
   // Checked before the data: a refetch that fails keeps the old product in
   // `thisProduct`, and a product hidden since then must not stay on screen.
   if (isError && !isProductNotFoundError(productError)) {
-    return <ServiceUnavailable />;
+    return (
+      <Layout>
+        <ServiceUnavailable />
+      </Layout>
+    );
   }
 
   if (isError || !thisProduct) {
@@ -473,9 +456,11 @@ export const RetailProductDetails = ({
 
                   {/* Favorite Button */}
                   <button
+                    type="button"
                     onClick={handleToggleFavorite}
                     className={cn(
                       "mt-4 flex items-center gap-2 rounded-lg border px-5 py-2.5 font-mono text-sm transition-all hover:-translate-y-px active:translate-y-0",
+                      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60",
                       isFavorited
                         ? "neon-border-magenta bg-neon-magenta/10 text-neon-magenta"
                         : "border-glass-border bg-transparent text-white/70 hover:border-neon-cyan/50 hover:text-neon-cyan"
@@ -490,16 +475,26 @@ export const RetailProductDetails = ({
                   {/* Color Swatches */}
                   {productColors && productColors.length > 0 && (
                     <div className="mt-6">
-                      <span className="font-micro5 text-sm uppercase tracking-wider text-white/50">
+                      <span
+                        id="pdp-color-label"
+                        className="font-micro5 text-sm uppercase tracking-wider text-white/60"
+                      >
                         Color
                       </span>
-                      <div className="mt-2 flex items-center gap-3">
+                      <div
+                        role="group"
+                        aria-labelledby="pdp-color-label"
+                        className="mt-2 flex items-center gap-3"
+                      >
                         {productColors.map((option: any, index: number) => (
                           <button
                             key={`variant-${index}`}
+                            type="button"
                             onClick={() => setSelectedColor(option.id)}
+                            aria-pressed={selectedColor === option.id}
                             className={cn(
                               "h-8 w-8 rounded-full border-2 transition-all duration-300",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60",
                               selectedColor === option.id
                                 ? "scale-110 border-neon-cyan shadow-[0_0_10px_rgba(0,255,255,0.5)]"
                                 : "border-glass-border hover:border-white/40"
@@ -541,6 +536,7 @@ export const RetailProductDetails = ({
                   {/* Color Select dropdown */}
                   {productColors && productColors.length > 0 && (
                     <select
+                      aria-label="Color"
                       value={selectedColor}
                       onChange={(e) => setSelectedColor(e.target.value)}
                       className="neon-focus mt-4 w-full cursor-pointer rounded-lg border border-glass-border bg-surface-deep px-4 py-3 font-mono text-sm text-white transition-colors"
@@ -557,18 +553,30 @@ export const RetailProductDetails = ({
                   {/* Size Selection — glass pill buttons */}
                   {productSizes && productSizes.length > 0 && (
                     <div className="mt-4">
-                      <span className="font-micro5 text-sm uppercase tracking-wider text-white/50">
+                      <span
+                        id="pdp-size-label"
+                        className="font-micro5 text-sm uppercase tracking-wider text-white/60"
+                      >
                         Size
                       </span>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                      <div
+                        role="group"
+                        aria-labelledby="pdp-size-label"
+                        className="mt-2 flex flex-wrap gap-2"
+                      >
                         {productSizes.map((size: any, index: number) => (
                           <button
                             key={`size-${index}`}
+                            type="button"
                             onClick={() =>
                               setSelectedSize(size.attributes.presentation)
                             }
+                            aria-pressed={
+                              selectedSize === size.attributes.presentation
+                            }
                             className={cn(
                               "rounded-lg border px-5 py-2.5 font-mono text-sm transition-all duration-300",
+                              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60",
                               selectedSize === size.attributes.presentation
                                 ? "border-neon-cyan bg-neon-cyan/20 text-neon-cyan shadow-[0_0_10px_rgba(0,255,255,0.25)]"
                                 : "border-glass-border bg-glass-bg text-white/70 hover:border-neon-cyan/40 hover:text-white"
@@ -583,11 +591,17 @@ export const RetailProductDetails = ({
 
                   {/* Quantity selector (one copy of a download is enough) */}
                   <div className={cn("mt-4", digitalKind && "hidden")}>
-                    <span className="font-micro5 text-sm uppercase tracking-wider text-white/50">
+                    <span className="font-micro5 text-sm uppercase tracking-wider text-white/60">
                       Qty
                     </span>
-                    <div className="glass-panel mt-2 flex w-32 items-center overflow-hidden">
+                    <div
+                      role="group"
+                      aria-label="Quantity"
+                      className="glass-panel mt-2 flex w-32 items-center overflow-hidden"
+                    >
                       <button
+                        type="button"
+                        aria-label="Decrease quantity"
                         onClick={() =>
                           setAddItem((prev: any) =>
                             prev
@@ -601,14 +615,19 @@ export const RetailProductDetails = ({
                               : prev
                           )
                         }
-                        className="px-3 py-2 font-mono text-white/70 transition-colors hover:text-neon-cyan"
+                        className="px-3 py-2 font-mono text-white/70 transition-colors hover:text-neon-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                       >
                         -
                       </button>
-                      <span className="flex-1 text-center font-digital7 text-lg text-white">
+                      <span
+                        aria-live="polite"
+                        className="flex-1 text-center font-digital7 text-lg text-white"
+                      >
                         {addItem?.quantity || 1}
                       </span>
                       <button
+                        type="button"
+                        aria-label="Increase quantity"
                         onClick={() =>
                           setAddItem((prev: any) =>
                             prev
@@ -619,7 +638,7 @@ export const RetailProductDetails = ({
                               : prev
                           )
                         }
-                        className="px-3 py-2 font-mono text-white/70 transition-colors hover:text-neon-cyan"
+                        className="px-3 py-2 font-mono text-white/70 transition-colors hover:text-neon-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                       >
                         +
                       </button>
@@ -628,6 +647,7 @@ export const RetailProductDetails = ({
 
                   {/* ADD TO CART — neon button */}
                   <button
+                    type="button"
                     onClick={() => handleAddToCart(addItem)}
                     disabled={cartButtonState === "loading"}
                     className={cn(
@@ -659,9 +679,9 @@ export const RetailProductDetails = ({
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
                   >
-                    <h3 className="mb-4 font-pressstart text-xs uppercase tracking-wider text-neon-cyan">
+                    <h2 className="mb-4 font-pressstart text-xs uppercase tracking-wider text-neon-cyan">
                       Specs
-                    </h3>
+                    </h2>
                     <div className="divide-y divide-glass-border">
                       {productProperties.map((property: any, index: number) => (
                         <div
@@ -673,7 +693,7 @@ export const RetailProductDetails = ({
                               : "bg-transparent"
                           )}
                         >
-                          <span className="text-white/50">
+                          <span className="text-white/60">
                             {property.attributes.name}
                           </span>
                           <span className="text-right text-white">

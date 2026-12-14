@@ -107,7 +107,7 @@ const ToReviewRow = ({
       <div className="grid min-w-0 gap-0.5">
         <Link
           href={`/${item.slug}`}
-          className="truncate font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
+          className="truncate rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
         >
           {item.name}
         </Link>
@@ -199,7 +199,7 @@ const MyReviewRow = ({
             {product?.slug ? (
               <Link
                 href={`/${product.slug}`}
-                className="truncate font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
+                className="truncate rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
               >
                 {product.name}
               </Link>
@@ -387,7 +387,7 @@ const StoreReviewRow = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               href="/reviews"
-              className="truncate font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
+              className="truncate rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 font-body-bold text-sm text-foreground underline-offset-4 hover:underline"
             >
               Your review of {STORE_NAME}
             </Link>

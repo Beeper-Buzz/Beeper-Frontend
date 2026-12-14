@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Formik, Form, Field } from "formik";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { Formik, Form, Field, useFormikContext } from "formik";
 import * as Yup from "yup";
 import { useCart } from "@hooks/useCart";
 import { useMutation, useQueryClient } from "react-query";
@@ -39,7 +39,84 @@ const addressSchema = Yup.object({
   phone: Yup.string().required("Required")
 });
 
-const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60";
+
+const fieldId = (name: string) => `stream-checkout-${name}`;
+
+const addressFields = [
+  "firstName",
+  "lastName",
+  "address1",
+  "address2",
+  "city",
+  "state",
+  "zipcode",
+  "phone"
+] as const;
+
+type AddressFieldName = (typeof addressFields)[number];
+
+const AddressField: React.FC<{
+  name: AddressFieldName;
+  label: string;
+  autoComplete: string;
+  type?: string;
+  required?: boolean;
+  error?: string;
+}> = ({ name, label, autoComplete, type = "text", required, error }) => {
+  const id = fieldId(name);
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="mb-4">
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs font-medium text-white/60"
+      >
+        {label}
+      </label>
+      <Field
+        id={id}
+        name={name}
+        type={type}
+        autoComplete={autoComplete}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={`w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none ${focusRing}`}
+      />
+      {error && (
+        <div id={errorId} className="mt-1 text-xs text-destructive">
+          {error}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// After a submit that fails validation, move focus to the first invalid field so its error
+// (linked with aria-describedby) is read out.
+const FocusFirstInvalidField: React.FC = () => {
+  const { submitCount, isSubmitting, isValidating, errors } =
+    useFormikContext<Record<AddressFieldName, string>>();
+  const handledSubmit = useRef(0);
+
+  useEffect(() => {
+    if (submitCount === handledSubmit.current || isSubmitting || isValidating)
+      return;
+    handledSubmit.current = submitCount;
+    const firstInvalid = addressFields.find((name) => errors[name]);
+    if (firstInvalid) document.getElementById(fieldId(firstInvalid))?.focus();
+  }, [submitCount, isSubmitting, isValidating, errors]);
+
+  return null;
+};
+
+const CheckoutWizard: React.FC<{ onClose: () => void; id: string }> = ({
+  onClose,
+  id
+}) => {
   const { user } = useAuth();
   const { data: cartData } = useCart();
   const { data: addressesData } = useAddresses();
@@ -72,6 +149,18 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [orderNumber, setOrderNumber] = useState("");
   const [showLoginDialog, setShowLoginDialog] = useState(false);
 
+  // Each step replaces the panel's content, so move focus to the new step's heading instead
+  // of leaving it on a button that no longer exists.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const previousStep = useRef(currentStep);
+  useEffect(() => {
+    if (previousStep.current === currentStep) return;
+    previousStep.current = currentStep;
+    panelRef.current
+      ?.querySelector<HTMLElement>("[data-step-heading]")
+      ?.focus();
+  }, [currentStep]);
+
   const cartItems =
     cartData?.included?.filter((item: any) => item.type === "line_item") || [];
   const displayTotal = cartData?.data?.attributes?.display_total || "$0.00";
@@ -80,23 +169,30 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   if (!user) {
     return (
       <>
-        <div className="flex-1 overflow-y-auto p-5">
+        <div
+          id={id}
+          role="region"
+          aria-label="Checkout"
+          className="flex-1 overflow-y-auto p-5"
+        >
           <div className="px-5 py-10 text-center">
-            <div className="mb-4 text-5xl">🔒</div>
-            <div className="mb-2 text-base text-white">Login Required</div>
-            <div className="mb-6 text-sm text-white/50">
+            <div aria-hidden="true" className="mb-4 text-5xl">
+              🔒
+            </div>
+            <h2 className="mb-2 text-base text-white">Login Required</h2>
+            <div className="mb-6 text-sm text-white/60">
               Please login to complete your purchase
             </div>
             <div className="mt-5 flex gap-3">
               <button
                 onClick={onClose}
-                className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
+                className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
               >
                 Keep Shopping
               </button>
               <button
                 onClick={() => setShowLoginDialog(true)}
-                className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97]"
+                className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
               >
                 Login
               </button>
@@ -250,9 +346,18 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-5">
+    <div
+      id={id}
+      ref={panelRef}
+      role="region"
+      aria-label="Checkout"
+      className="flex-1 overflow-y-auto p-5"
+    >
       {/* Step Indicator */}
-      <div className="mb-5 flex justify-between gap-1.5">
+      {currentStep < 4 && (
+        <p className="sr-only">Step {currentStep + 1} of 4</p>
+      )}
+      <div aria-hidden="true" className="mb-5 flex justify-between gap-1.5">
         {[0, 1, 2, 3].map((step) => (
           <div
             key={step}
@@ -271,9 +376,13 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {/* Step 0: Cart Review */}
       {currentStep === 0 && (
         <>
-          <h3 className="m-0 mb-4 font-title text-[15px] tracking-tight text-white">
+          <h2
+            data-step-heading
+            tabIndex={-1}
+            className="m-0 mb-4 font-title text-[15px] tracking-tight text-white focus:outline-none"
+          >
             Your Cart ({cartItems.length})
-          </h3>
+          </h2>
 
           {cartItems.map((item: any) => {
             const variant = cartData?.included?.find(
@@ -309,22 +418,26 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
                     handleRemoveItem(item.id);
                   }}
                   disabled={removeFromCartMutation.isLoading}
-                  className="border-none bg-transparent p-1 text-lg text-destructive hover:opacity-70"
+                  aria-label={`Remove ${
+                    item.attributes?.name || "item"
+                  } from cart`}
+                  className={`rounded border-none bg-transparent p-1 text-lg text-destructive hover:opacity-70 ${focusRing}`}
                 >
-                  &times;
+                  <span aria-hidden="true">&times;</span>
                 </button>
               </div>
             );
           })}
 
           <div className="mt-3 flex justify-between border-t border-white/10 pt-3">
-            <span className="text-sm font-medium text-white/50">Total</span>
+            <span className="text-sm font-medium text-white/60">Total</span>
             <span className="text-base font-semibold text-white">
               {displayTotal}
             </span>
@@ -333,14 +446,14 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           <div className="mt-5 flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
+              className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
             >
               Keep Shopping
             </button>
             <button
               onClick={() => setCurrentStep(1)}
               disabled={cartItems.length === 0}
-              className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
+              className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
             >
               Continue
             </button>
@@ -351,27 +464,40 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {/* Step 1: Shipping Address */}
       {currentStep === 1 && (
         <>
-          <h3 className="m-0 mb-4 font-title text-[15px] tracking-tight text-white">
+          <h2
+            data-step-heading
+            tabIndex={-1}
+            className="m-0 mb-4 font-title text-[15px] tracking-tight text-white focus:outline-none"
+          >
             Checkout - Shipping Address
-          </h3>
+          </h2>
 
           {!showNewAddressForm && savedAddresses.length > 0 && (
             <>
-              {savedAddresses.map((address: any) => (
-                <label
-                  key={address.id}
-                  className={cn(
-                    "mb-3 block cursor-pointer rounded-lg border-2 p-3 transition-all hover:border-neon-cyan/60",
-                    selectedAddress === address.id
-                      ? "border-neon-cyan bg-white/5"
-                      : "border-white/10 bg-transparent"
-                  )}
-                  onClick={() => setSelectedAddress(address.id)}
-                >
-                  <div className="flex items-start gap-3">
+              <fieldset className="m-0 min-w-0 border-0 p-0">
+                <legend className="sr-only">Saved addresses</legend>
+                {savedAddresses.map((address: any) => (
+                  <label
+                    key={address.id}
+                    className={cn(
+                      "relative mb-3 flex cursor-pointer items-start gap-3 rounded-lg border-2 p-3 transition-all hover:border-neon-cyan/60",
+                      selectedAddress === address.id
+                        ? "border-neon-cyan bg-white/5"
+                        : "border-white/10 bg-transparent"
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="stream-checkout-saved-address"
+                      value={address.id}
+                      checked={selectedAddress === address.id}
+                      onChange={() => setSelectedAddress(address.id)}
+                      className="peer sr-only"
+                    />
                     <div
+                      aria-hidden="true"
                       className={cn(
-                        "relative mt-0.5 h-5 w-5 flex-shrink-0 rounded-full border-2",
+                        "relative mt-0.5 h-5 w-5 flex-shrink-0 rounded-full border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-neon-cyan/60 peer-focus-visible:ring-offset-2",
                         selectedAddress === address.id
                           ? "border-neon-cyan bg-neon-cyan"
                           : "border-white/30 bg-transparent"
@@ -381,35 +507,33 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         <div className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
                       )}
                     </div>
-                    <div className="flex-1">
-                      <div className="mb-1 text-sm font-semibold text-white">
-                        {address.attributes.firstname}{" "}
-                        {address.attributes.lastname}
-                      </div>
-                      <div className="text-[13px] leading-relaxed text-white/50">
+                    <div className="flex-1 text-sm font-semibold text-white">
+                      {address.attributes.firstname}{" "}
+                      {address.attributes.lastname}
+                      <div className="mt-1 text-[13px] font-normal leading-relaxed text-white/60">
                         {address.attributes.address1}
                       </div>
                       {address.attributes.address2 && (
-                        <div className="text-[13px] leading-relaxed text-white/50">
+                        <div className="text-[13px] font-normal leading-relaxed text-white/60">
                           {address.attributes.address2}
                         </div>
                       )}
-                      <div className="text-[13px] leading-relaxed text-white/50">
+                      <div className="text-[13px] font-normal leading-relaxed text-white/60">
                         {address.attributes.city},{" "}
                         {address.attributes.state_name}{" "}
                         {address.attributes.zipcode}
                       </div>
-                      <div className="text-[13px] leading-relaxed text-white/50">
+                      <div className="text-[13px] font-normal leading-relaxed text-white/60">
                         {address.attributes.phone}
                       </div>
                     </div>
-                  </div>
-                </label>
-              ))}
+                  </label>
+                ))}
+              </fieldset>
 
               <button
                 onClick={() => setShowNewAddressForm(true)}
-                className="mb-5 w-full cursor-pointer rounded-lg border-2 border-dashed border-white/20 bg-transparent p-3 text-sm font-semibold text-neon-cyan transition-all hover:border-neon-cyan hover:bg-white/5"
+                className="mb-5 w-full cursor-pointer rounded-lg border-2 border-dashed border-white/20 bg-transparent p-3 text-sm font-semibold text-neon-cyan transition-all hover:border-neon-cyan hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
               >
                 + Add New Address
               </button>
@@ -417,7 +541,7 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <div className="mt-5 flex gap-3">
                 <button
                   onClick={() => setCurrentStep(0)}
-                  className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
+                  className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                 >
                   Back
                 </button>
@@ -429,7 +553,7 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     if (address) handleSelectAddress(address);
                   }}
                   disabled={!selectedAddress}
-                  className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
+                  className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
                 >
                   Continue
                 </button>
@@ -452,153 +576,107 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               validationSchema={addressSchema}
               onSubmit={handleAddressSubmit}
             >
-              {({ errors, touched }) => (
-                <Form>
-                  {savedAddresses.length > 0 && (
-                    <button
-                      onClick={() => setShowNewAddressForm(false)}
-                      className="mb-4 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
-                      type="button"
-                    >
-                      &larr; Back to Saved Addresses
-                    </button>
-                  )}
+              {({ errors, touched }) => {
+                const errorFor = (name: AddressFieldName) =>
+                  touched[name] ? errors[name] : undefined;
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="mb-4">
-                      <label className="mb-1.5 block text-xs font-medium text-white/50">
-                        First Name
-                      </label>
-                      <Field
-                        name="firstName"
-                        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
-                      />
-                      {errors.firstName && touched.firstName && (
-                        <div className="mt-1 text-xs text-destructive">
-                          {errors.firstName}
-                        </div>
-                      )}
-                    </div>
-                    <div className="mb-4">
-                      <label className="mb-1.5 block text-xs font-medium text-white/50">
-                        Last Name
-                      </label>
-                      <Field
-                        name="lastName"
-                        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
-                      />
-                      {errors.lastName && touched.lastName && (
-                        <div className="mt-1 text-xs text-destructive">
-                          {errors.lastName}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mb-4">
-                    <label className="mb-1.5 block text-xs font-medium text-white/50">
-                      Address
-                    </label>
-                    <Field
-                      name="address1"
-                      className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
-                    />
-                    {errors.address1 && touched.address1 && (
-                      <div className="mt-1 text-xs text-destructive">
-                        {errors.address1}
-                      </div>
+                return (
+                  <Form noValidate>
+                    <FocusFirstInvalidField />
+                    {savedAddresses.length > 0 && (
+                      <button
+                        onClick={() => setShowNewAddressForm(false)}
+                        className="mb-4 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
+                        type="button"
+                      >
+                        &larr; Back to Saved Addresses
+                      </button>
                     )}
-                  </div>
 
-                  <div className="mb-4">
-                    <label className="mb-1.5 block text-xs font-medium text-white/50">
-                      Apartment, suite, etc. (optional)
-                    </label>
-                    <Field
-                      name="address2"
-                      className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
+                    <div className="grid grid-cols-2 gap-3">
+                      <AddressField
+                        name="firstName"
+                        label="First Name"
+                        autoComplete="shipping given-name"
+                        required
+                        error={errorFor("firstName")}
+                      />
+                      <AddressField
+                        name="lastName"
+                        label="Last Name"
+                        autoComplete="shipping family-name"
+                        required
+                        error={errorFor("lastName")}
+                      />
+                    </div>
+
+                    <AddressField
+                      name="address1"
+                      label="Address"
+                      autoComplete="shipping address-line1"
+                      required
+                      error={errorFor("address1")}
                     />
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="mb-4">
-                      <label className="mb-1.5 block text-xs font-medium text-white/50">
-                        City
-                      </label>
-                      <Field
+                    <AddressField
+                      name="address2"
+                      label="Apartment, suite, etc. (optional)"
+                      autoComplete="shipping address-line2"
+                    />
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <AddressField
                         name="city"
-                        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
+                        label="City"
+                        autoComplete="shipping address-level2"
+                        required
+                        error={errorFor("city")}
                       />
-                      {errors.city && touched.city && (
-                        <div className="mt-1 text-xs text-destructive">
-                          {errors.city}
-                        </div>
-                      )}
-                    </div>
-                    <div className="mb-4">
-                      <label className="mb-1.5 block text-xs font-medium text-white/50">
-                        State
-                      </label>
-                      <Field
+                      <AddressField
                         name="state"
-                        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
+                        label="State"
+                        autoComplete="shipping address-level1"
+                        required
+                        error={errorFor("state")}
                       />
-                      {errors.state && touched.state && (
-                        <div className="mt-1 text-xs text-destructive">
-                          {errors.state}
-                        </div>
-                      )}
                     </div>
-                  </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="mb-4">
-                      <label className="mb-1.5 block text-xs font-medium text-white/50">
-                        ZIP Code
-                      </label>
-                      <Field
+                    <div className="grid grid-cols-2 gap-3">
+                      <AddressField
                         name="zipcode"
-                        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
+                        label="ZIP Code"
+                        autoComplete="shipping postal-code"
+                        required
+                        error={errorFor("zipcode")}
                       />
-                      {errors.zipcode && touched.zipcode && (
-                        <div className="mt-1 text-xs text-destructive">
-                          {errors.zipcode}
-                        </div>
-                      )}
-                    </div>
-                    <div className="mb-4">
-                      <label className="mb-1.5 block text-xs font-medium text-white/50">
-                        Phone
-                      </label>
-                      <Field
+                      <AddressField
                         name="phone"
-                        className="w-full rounded-lg border border-white/[0.08] bg-white/[0.04] px-3.5 py-2.5 font-body text-[13px] text-white placeholder:text-white/25 transition-colors focus:border-neon-cyan/50 focus:bg-white/[0.06] focus:outline-none"
+                        label="Phone"
+                        type="tel"
+                        autoComplete="shipping tel"
+                        required
+                        error={errorFor("phone")}
                       />
-                      {errors.phone && touched.phone && (
-                        <div className="mt-1 text-xs text-destructive">
-                          {errors.phone}
-                        </div>
-                      )}
                     </div>
-                  </div>
 
-                  <div className="mt-5 flex gap-3">
-                    <button
-                      onClick={() => setCurrentStep(0)}
-                      type="button"
-                      className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
-                    >
-                      Modify Cart
-                    </button>
-                    <button
-                      type="submit"
-                      className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97]"
-                    >
-                      Continue
-                    </button>
-                  </div>
-                </Form>
-              )}
+                    <div className="mt-5 flex gap-3">
+                      <button
+                        onClick={() => setCurrentStep(0)}
+                        type="button"
+                        className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
+                      >
+                        Modify Cart
+                      </button>
+                      <button
+                        type="submit"
+                        className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
+                      >
+                        Continue
+                      </button>
+                    </div>
+                  </Form>
+                );
+              }}
             </Formik>
           )}
         </>
@@ -607,50 +685,55 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {/* Step 2: Shipping Method */}
       {currentStep === 2 && (
         <>
-          <h3 className="m-0 mb-4 font-title text-[15px] tracking-tight text-white">
+          <h2
+            data-step-heading
+            tabIndex={-1}
+            className="m-0 mb-4 font-title text-[15px] tracking-tight text-white focus:outline-none"
+          >
             Checkout - Shipping Method
-          </h3>
+          </h2>
 
-          {shippingMethods.map((method: any) => (
-            <label
-              key={method.id}
-              className={cn(
-                "mb-2 flex cursor-pointer items-center gap-3 rounded-md border-2 p-3 transition-all hover:border-neon-cyan/60",
-                selectedShipping === method.id
-                  ? "border-neon-cyan bg-white/5"
-                  : "border-white/10 bg-transparent"
-              )}
-            >
-              <input
-                type="radio"
-                name="shipping"
-                value={method.id}
-                checked={selectedShipping === method.id}
-                onChange={(e) => setSelectedShipping(e.target.value)}
-                className="h-5 w-5 flex-shrink-0 cursor-pointer"
-              />
-              <div>
+          <fieldset className="m-0 min-w-0 border-0 p-0">
+            <legend className="sr-only">Shipping method</legend>
+            {shippingMethods.map((method: any) => (
+              <label
+                key={method.id}
+                className={cn(
+                  "mb-2 flex cursor-pointer items-center gap-3 rounded-md border-2 p-3 transition-all hover:border-neon-cyan/60",
+                  selectedShipping === method.id
+                    ? "border-neon-cyan bg-white/5"
+                    : "border-white/10 bg-transparent"
+                )}
+              >
+                <input
+                  type="radio"
+                  name="shipping"
+                  value={method.id}
+                  checked={selectedShipping === method.id}
+                  onChange={(e) => setSelectedShipping(e.target.value)}
+                  className={`h-5 w-5 flex-shrink-0 cursor-pointer ${focusRing}`}
+                />
                 <div className="text-sm font-medium text-white">
                   {method.attributes?.name}
+                  <div className="mt-1 text-[13px] font-normal leading-normal text-neon-cyan">
+                    {method.attributes?.display_cost}
+                  </div>
                 </div>
-                <div className="mt-1 text-[13px] text-neon-cyan">
-                  {method.attributes?.display_cost}
-                </div>
-              </div>
-            </label>
-          ))}
+              </label>
+            ))}
+          </fieldset>
 
           <div className="mt-5 flex gap-3">
             <button
               onClick={() => setCurrentStep(1)}
-              className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
+              className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
             >
               Back
             </button>
             <button
               onClick={handleShippingSubmit}
               disabled={!selectedShipping}
-              className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
+              className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
             >
               Continue
             </button>
@@ -674,13 +757,21 @@ const CheckoutWizard: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {/* Step 4: Confirmation */}
       {currentStep === 4 && (
         <div className="px-5 py-10 text-center">
-          <div className="mb-4 text-5xl">🎉</div>
-          <div className="mb-2 text-base text-white">Order Complete!</div>
-          <div className="text-sm text-white/50">Order #{orderNumber}</div>
+          <div aria-hidden="true" className="mb-4 text-5xl">
+            🎉
+          </div>
+          <h2
+            data-step-heading
+            tabIndex={-1}
+            className="mb-2 text-base text-white focus:outline-none"
+          >
+            Order Complete!
+          </h2>
+          <div className="text-sm text-white/60">Order #{orderNumber}</div>
           <div className="mt-5 flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97]"
+              className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
             >
               Continue Watching
             </button>
@@ -762,15 +853,26 @@ const PaymentStep: React.FC<{
 
   return (
     <form onSubmit={handlePayment}>
-      <h3 className="m-0 mb-4 font-title text-[15px] tracking-tight text-white">
+      <h2
+        data-step-heading
+        tabIndex={-1}
+        className="m-0 mb-4 font-title text-[15px] tracking-tight text-white focus:outline-none"
+      >
         Checkout - Payment
-      </h3>
+      </h2>
 
       <div className="mb-4">
-        <label className="mb-1.5 block text-xs font-medium text-white/50">
+        <div
+          id="stream-checkout-card-label"
+          className="mb-1.5 block text-xs font-medium text-white/60"
+        >
           Card Details
-        </label>
-        <div className="rounded-md border border-white/20 bg-white/5 p-3">
+        </div>
+        <div
+          role="group"
+          aria-labelledby="stream-checkout-card-label"
+          className="rounded-md border border-white/20 bg-white/5 p-3"
+        >
           <CardElement
             options={{
               style: {
@@ -790,20 +892,22 @@ const PaymentStep: React.FC<{
         </div>
       </div>
 
-      {error && <div className="mt-1 text-xs text-destructive">{error}</div>}
+      <div role="alert">
+        {error && <div className="mt-1 text-xs text-destructive">{error}</div>}
+      </div>
 
       <div className="mt-5 flex gap-3">
         <button
           onClick={onBack}
           type="button"
-          className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97]"
+          className="flex-1 rounded-full bg-white/[0.07] px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-white/70 transition-all hover:bg-white/[0.12] hover:text-white active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
         >
           Back
         </button>
         <button
           type="submit"
           disabled={!stripe || processing}
-          className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
+          className="flex-1 rounded-full bg-neon-cyan px-5 py-3 font-mono-semibold text-[12px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/85 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 disabled:cursor-not-allowed disabled:opacity-50 disabled:translate-y-0"
         >
           {processing ? "Processing..." : "Complete Order"}
         </button>
@@ -815,11 +919,35 @@ const PaymentStep: React.FC<{
 export const StreamCheckout: React.FC = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const { data: cartData } = useCart();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const panelId = useId();
 
   const itemCount = cartData?.data?.attributes?.item_count || 0;
 
+  const close = () => {
+    setIsExpanded(false);
+    toggleRef.current?.focus();
+  };
+
+  // Escape closes the open panel. Listening on the container keeps it to keypresses inside
+  // the panel; the login dialog renders in a portal and handles its own Escape.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!isExpanded || !container) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      setIsExpanded(false);
+      toggleRef.current?.focus();
+    };
+    container.addEventListener("keydown", onKeyDown);
+    return () => container.removeEventListener("keydown", onKeyDown);
+  }, [isExpanded]);
+
   return (
     <div
+      ref={containerRef}
       className={cn(
         "fixed z-[1100] flex flex-col overflow-hidden transition-all duration-300 ease-expo-out",
         isExpanded
@@ -829,9 +957,20 @@ export const StreamCheckout: React.FC = () => {
     >
       {/* Cart FAB / Header */}
       <button
+        ref={toggleRef}
+        type="button"
         onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
+        aria-controls={isExpanded ? panelId : undefined}
+        aria-label={
+          itemCount > 0
+            ? `Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`
+            : "Cart"
+        }
         className={cn(
           "relative flex flex-shrink-0 cursor-pointer items-center border-none transition-all",
+          focusRing,
+          "focus-visible:ring-inset focus-visible:ring-offset-0",
           isExpanded
             ? "h-14 w-full justify-between rounded-t-2xl border-b border-white/[0.06] bg-transparent px-5 md:rounded-t-2xl"
             : "h-14 w-14 justify-center rounded-full border border-white/15 bg-black/70 shadow-[0_4px_20px_rgba(0,0,0,0.4)] backdrop-blur-xl hover:scale-105 hover:bg-black/90 active:scale-95"
@@ -839,17 +978,18 @@ export const StreamCheckout: React.FC = () => {
       >
         {isExpanded ? (
           <>
-            <span className="font-mono-semibold text-[11px] uppercase tracking-widest text-white/60">
+            <span className="font-mono-semibold text-[11px] uppercase tracking-widest text-white/70">
               Your Cart
             </span>
             <svg
+              aria-hidden="true"
               width="16"
               height="16"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="text-white/40"
+              className="text-white/60"
             >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -858,6 +998,7 @@ export const StreamCheckout: React.FC = () => {
         ) : (
           <>
             <svg
+              aria-hidden="true"
               width="20"
               height="20"
               viewBox="0 0 24 24"
@@ -871,15 +1012,18 @@ export const StreamCheckout: React.FC = () => {
               <path d="M16 10a4 4 0 01-8 0" />
             </svg>
             {itemCount > 0 && (
-              <div className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-neon-cyan px-1 text-[10px] font-bold text-white shadow-[0_2px_8px_rgba(235,139,139,0.4)]">
+              <span
+                aria-hidden="true"
+                className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-neon-cyan px-1 text-[10px] font-bold text-white shadow-[0_2px_8px_rgba(235,139,139,0.4)]"
+              >
                 {itemCount}
-              </div>
+              </span>
             )}
           </>
         )}
       </button>
 
-      {isExpanded && <CheckoutWizard onClose={() => setIsExpanded(false)} />}
+      {isExpanded && <CheckoutWizard id={panelId} onClose={close} />}
     </div>
   );
 };

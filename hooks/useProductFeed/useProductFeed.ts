@@ -151,7 +151,7 @@ export const fetchProductFeed = async (params: ProductFeedParams) => {
 export const useProductFeed = (
   feedType: FeedType,
   customParams?: Partial<ProductFeedParams>,
-  enabled: boolean = true,
+  enabled = true,
   initialData?: any
 ) => {
   // Merge feed config with custom params
