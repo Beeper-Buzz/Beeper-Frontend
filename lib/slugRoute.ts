@@ -38,7 +38,11 @@ export const RESERVED_SLUGS = [
   "_next",
   "creator-application",
   "creators",
-  "creator"
+  "creator",
+  // Review request email links live at /review/[token].
+  "review",
+  // The store reviews page (pages/reviews.tsx).
+  "reviews"
 ];
 
 // Product slugs (FriendlyId) and handles only use these. Everything else, like
