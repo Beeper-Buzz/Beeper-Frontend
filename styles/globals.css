@@ -12,7 +12,8 @@
     --card-foreground: 0 0% 95%;
     --popover: 260 60% 8%;
     --popover-foreground: 0 0% 95%;
-    --primary: 180 100% 50%;
+    --brand: 180 100% 50%;
+    --primary: var(--brand);
     --primary-foreground: 260 100% 6%;
     --secondary: 260 50% 18%;
     --secondary-foreground: 0 0% 95%;
@@ -24,7 +25,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 260 30% 20%;
     --input: 260 30% 20%;
-    --ring: 180 100% 50%;
+    --ring: var(--brand);
     --radius: 0.5rem;
   }
 
@@ -35,7 +36,8 @@
     --card-foreground: 0 0% 95%;
     --popover: 260 60% 8%;
     --popover-foreground: 0 0% 95%;
-    --primary: 180 100% 50%;
+    --brand: 180 100% 50%;
+    --primary: var(--brand);
     --primary-foreground: 260 100% 6%;
     --secondary: 260 50% 18%;
     --secondary-foreground: 0 0% 95%;
@@ -101,6 +103,7 @@
     background: #00ffff;
   }
 
+  /* Links use the brand token, which passes WCAG AA on the page background. */
   a {
     cursor: pointer;
     color: #00e5ff;

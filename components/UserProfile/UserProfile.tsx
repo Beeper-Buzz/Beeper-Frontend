@@ -71,9 +71,9 @@ const UserProfileInner: React.FC<UserProfileProps> = ({ username }) => {
   if (error || !user) {
     return (
       <div className="section-container py-10">
-        <div className="flex flex-col items-center justify-center rounded-xl glass-panel px-5 py-20 text-center text-white/50">
+        <h1 className="flex flex-col items-center justify-center rounded-xl glass-panel px-5 py-20 text-center font-body text-base font-normal text-white/60">
           User not found
-        </div>
+        </h1>
       </div>
     );
   }

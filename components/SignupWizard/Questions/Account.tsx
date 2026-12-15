@@ -1,6 +1,7 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useRef } from "react";
 import { Field } from "formik";
 import parse from "html-react-parser";
+import { Dialog, DialogContent, DialogTitle } from "@components/ui";
 
 import TipBot from "../../TipBot";
 import Static from "../../../utilities/staticData";
@@ -29,8 +30,25 @@ export const Account = () => {
   const [privacyTerms, setPrivacyCheckbox] = useState(false);
   const [reportingTerms, setReportingCheckbox] = useState(false);
 
-  const toggleSignatureModal = () => setOpenSignatureModal(!openSignatureModal);
-  const togglePrivacyModal = () => setOpenPrivacyModal(!openPrivacyModal);
+  // The terms dialogs open from buttons outside a DialogTrigger, so focus is
+  // returned to the opening button by hand when they close.
+  const modalOpener = useRef<HTMLElement | null>(null);
+  const rememberOpener = () => {
+    modalOpener.current = document.activeElement as HTMLElement | null;
+  };
+  const restoreFocus = (e: Event) => {
+    e.preventDefault();
+    modalOpener.current?.focus();
+  };
+
+  const toggleSignatureModal = () => {
+    rememberOpener();
+    setOpenSignatureModal(!openSignatureModal);
+  };
+  const togglePrivacyModal = () => {
+    rememberOpener();
+    setOpenPrivacyModal(!openPrivacyModal);
+  };
 
   const handlePrivacyCheckbox = () => setPrivacyCheckbox(!privacyTerms);
   const handleReportingCheckbox = () => setReportingCheckbox(!reportingTerms);
@@ -57,6 +75,9 @@ export const Account = () => {
             id="email"
             component={FormikInput}
             label="Email"
+            type="email"
+            autoComplete="email"
+            aria-required="true"
           />
         </InputWrapper>
 
@@ -66,6 +87,8 @@ export const Account = () => {
             id="password"
             component={FormikPassword}
             label="Password"
+            autoComplete="new-password"
+            aria-required="true"
           />
         </InputWrapper>
 
@@ -75,6 +98,8 @@ export const Account = () => {
             id="passwordConfirm"
             component={FormikPassword}
             label="Re-type Password"
+            autoComplete="new-password"
+            aria-required="true"
           />
         </InputWrapper>
 
@@ -89,7 +114,10 @@ export const Account = () => {
                 />
               )}
             </Field>
-            <TermsStatement accepted={privacyTerms}>
+            <TermsStatement
+              htmlFor="acceptPrivacyTerms"
+              accepted={privacyTerms}
+            >
               I have received and read the&nbsp;
               <button type="button" onClick={togglePrivacyModal}>
                 Privacy Policy
@@ -108,7 +136,10 @@ export const Account = () => {
                 />
               )}
             </Field>
-            <TermsStatement accepted={reportingTerms}>
+            <TermsStatement
+              htmlFor="acceptReportingTerms"
+              accepted={reportingTerms}
+            >
               By clicking &quot;Sign Up&quot; I agree to the&nbsp;
               <button type="button" onClick={toggleSignatureModal}>
                 Terms &amp; Conditions
@@ -116,39 +147,32 @@ export const Account = () => {
             </TermsStatement>
           </Term>
 
-          {openSignatureModal && (
-            <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-              onClick={toggleSignatureModal}
-              onKeyDown={(e) => e.key === "Escape" && toggleSignatureModal()}
-              role="dialog"
-              aria-modal="true"
+          <Dialog
+            open={openSignatureModal}
+            onOpenChange={setOpenSignatureModal}
+          >
+            <DialogContent
+              aria-describedby={undefined}
+              onCloseAutoFocus={restoreFocus}
+              className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-lg p-6"
             >
-              <div
-                className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-background p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <ElectronicSignaturesModal />
-              </div>
-            </div>
-          )}
+              <DialogTitle className="sr-only">
+                Terms &amp; Conditions
+              </DialogTitle>
+              <ElectronicSignaturesModal />
+            </DialogContent>
+          </Dialog>
 
-          {openPrivacyModal && (
-            <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-              onClick={togglePrivacyModal}
-              onKeyDown={(e) => e.key === "Escape" && togglePrivacyModal()}
-              role="dialog"
-              aria-modal="true"
+          <Dialog open={openPrivacyModal} onOpenChange={setOpenPrivacyModal}>
+            <DialogContent
+              aria-describedby={undefined}
+              onCloseAutoFocus={restoreFocus}
+              className="max-h-[90vh] max-w-2xl overflow-y-auto rounded-lg p-6"
             >
-              <div
-                className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg bg-background p-6 shadow-xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <FinancialPrivacyModal />
-              </div>
-            </div>
-          )}
+              <DialogTitle className="sr-only">Privacy Policy</DialogTitle>
+              <FinancialPrivacyModal />
+            </DialogContent>
+          </Dialog>
         </TermsWrapper>
       </InputGroupWrapper>
     </QuestionWrapper>

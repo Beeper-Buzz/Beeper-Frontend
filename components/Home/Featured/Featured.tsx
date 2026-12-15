@@ -102,7 +102,10 @@ const Featured: React.FC<FeaturedProps> = ({ products, title }) => {
               key={product.href + product.name}
               variants={cardVariants}
             >
-              <Link href={product.href} className="block">
+              <Link
+                href={product.href}
+                className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
+              >
                 <div className="glass-panel group flex w-[200px] flex-shrink-0 flex-col items-center p-5 transition-all duration-500 hover:-translate-y-1 hover:border-transparent hover:bg-white/[0.08] hover:shadow-[0_0_18px_rgba(0,255,255,0.25)] sm:w-[220px]">
                   {/* Image placeholder */}
                   <div className="mb-4 flex h-[140px] w-full items-center justify-center rounded-lg bg-white/[0.03] sm:h-[160px]">
@@ -110,13 +113,14 @@ const Featured: React.FC<FeaturedProps> = ({ products, title }) => {
                       <ProductMedia
                         media={product.media}
                         surface="grid"
+                        decorative
                         className="h-full w-full overflow-hidden rounded-lg"
                         mediaClassName="h-full w-full rounded-lg object-cover"
                       />
                     ) : product.image ? (
                       <img
                         src={product.image}
-                        alt={product.name}
+                        alt=""
                         className="h-full w-full rounded-lg object-cover"
                       />
                     ) : (

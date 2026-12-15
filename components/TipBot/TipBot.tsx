@@ -72,7 +72,7 @@ const TipBot = ({ speech }: any) => {
               avgTypingDelay={50}
               stdTypingDelay={80}
               startDelay={1100}
-              onTypingDone={() => {}}
+              onTypingDone={() => undefined}
             >
               {parse(speech.__html)}
             </Typist>

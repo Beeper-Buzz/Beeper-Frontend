@@ -88,6 +88,11 @@ export const LiveMeter: React.FC<{
     const v = read();
     const t = max !== min ? clamp01((v - min) / (max - min)) : 0;
     el.style.transform = `scaleX(${Number.isFinite(t) ? t : 0})`;
+    // The meter's value for assistive tech; set on the DOM so no re-render per frame.
+    bar.current?.parentElement?.setAttribute(
+      "aria-valuenow",
+      String(Number.isFinite(v) ? v : min)
+    );
   });
   return (
     <div
@@ -99,6 +104,7 @@ export const LiveMeter: React.FC<{
       aria-label={label}
       aria-valuemin={min}
       aria-valuemax={max}
+      aria-valuenow={min}
     >
       <div
         ref={bar}

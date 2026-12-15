@@ -139,6 +139,11 @@ export const StreamViewer = ({ props }: any) => {
     profileUrl: streamData?.streamer_url || "/profile/janedoe"
   };
 
+  const streamTitle = streamData?.title || "Live stream";
+
+  const focusRing =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60";
+
   const featuredProducts = productsData?.data?.slice(0, 8) || [];
 
   const mockViewers = [
@@ -153,9 +158,13 @@ export const StreamViewer = ({ props }: any) => {
   if (streamLoading) {
     return (
       <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-brand" />
-          <span className="font-mono-semibold text-[11px] uppercase tracking-widest text-white/40">
+        <h1 className="sr-only">{streamTitle}</h1>
+        <div role="status" className="flex flex-col items-center gap-4">
+          <div
+            aria-hidden="true"
+            className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-brand"
+          />
+          <span className="font-mono-semibold text-[11px] uppercase tracking-widest text-white/60">
             Loading stream
           </span>
         </div>
@@ -166,6 +175,8 @@ export const StreamViewer = ({ props }: any) => {
   // ── Main render ────────────────────────────────────────────────
   return (
     <div className="fixed inset-0 z-[1000] flex h-[100dvh] w-full flex-col bg-black md:flex-row">
+      <h1 className="sr-only">{streamTitle}</h1>
+
       {/* ═══ VIDEO SECTION ═══ */}
       <div className="relative flex-shrink-0 md:flex-1">
         {/* Top gradient overlay */}
@@ -176,11 +187,13 @@ export const StreamViewer = ({ props }: any) => {
 
         {/* Close button */}
         <button
+          type="button"
           onClick={() => router.back()}
           aria-label="Close stream"
-          className="absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-lg text-white/80 backdrop-blur-xl transition-all hover:scale-105 hover:bg-black/70 hover:text-white active:scale-95 md:right-5 md:top-5 md:h-11 md:w-11"
+          className={`${focusRing} absolute right-3 top-3 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/50 text-lg text-white/80 backdrop-blur-xl transition-all hover:scale-105 hover:bg-black/70 hover:text-white active:scale-95 md:right-5 md:top-5 md:h-11 md:w-11`}
         >
           <svg
+            aria-hidden="true"
             width="18"
             height="18"
             viewBox="0 0 24 24"
@@ -199,7 +212,10 @@ export const StreamViewer = ({ props }: any) => {
           {/* Live badge */}
           {isLive && (
             <div className="flex items-center gap-1.5 rounded-full bg-red/90 px-2 py-0.5">
-              <div className="h-1.5 w-1.5 animate-live-pulse rounded-full bg-white" />
+              <div
+                aria-hidden="true"
+                className="h-1.5 w-1.5 animate-live-pulse rounded-full bg-white"
+              />
               <span className="font-mono-bold text-[9px] uppercase tracking-widest text-white">
                 Live
               </span>
@@ -210,7 +226,7 @@ export const StreamViewer = ({ props }: any) => {
           <div className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-full ring-2 ring-brand/60 md:h-9 md:w-9">
             <Image
               src={streamerInfo.avatar}
-              alt={streamerInfo.name}
+              alt=""
               width={36}
               height={36}
               className="h-full w-full object-cover"
@@ -219,9 +235,9 @@ export const StreamViewer = ({ props }: any) => {
 
           {/* Name + viewers */}
           <div className="flex flex-col">
-            <span className="font-title text-[12px] leading-tight text-white md:text-[13px]">
+            <h2 className="m-0 font-title text-[12px] font-normal leading-tight text-white md:text-[13px]">
               {streamerInfo.name}
-            </span>
+            </h2>
             <ViewerList viewers={mockViewers} isLive={isLive} compact />
           </div>
         </div>
@@ -229,15 +245,21 @@ export const StreamViewer = ({ props }: any) => {
         {/* Video player */}
         <div className="relative h-full w-full bg-black">
           {videoError ? (
-            <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
-              <div className="mb-4 text-4xl opacity-60">&#x26A0;&#xFE0F;</div>
-              <p className="mb-5 max-w-[300px] font-body text-[13px] leading-relaxed text-white/60">
+            <div
+              role="alert"
+              className="flex h-full w-full flex-col items-center justify-center p-8 text-center"
+            >
+              <div aria-hidden="true" className="mb-4 text-4xl opacity-60">
+                &#x26A0;&#xFE0F;
+              </div>
+              <p className="mb-5 max-w-[300px] font-body text-[13px] leading-relaxed text-white/70">
                 The stream could not be loaded. Please check your connection and
                 try again.
               </p>
               <button
+                type="button"
                 onClick={handleRetry}
-                className="rounded-full bg-neon-cyan px-5 py-2 font-mono-semibold text-[11px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/80 active:scale-95"
+                className={`${focusRing} rounded-full bg-neon-cyan px-5 py-2 font-mono-semibold text-[11px] uppercase tracking-wider text-black transition-all hover:bg-neon-cyan/80 active:scale-95`}
               >
                 Retry
               </button>
@@ -246,7 +268,7 @@ export const StreamViewer = ({ props }: any) => {
             <VideoJS
               options={videoJsOptions}
               onReady={handlePlayerReady}
-              className="h-full w-full cursor-pointer [&_.vjs-big-play-button]:!border-neon-cyan/50 [&_.vjs-big-play-button]:!bg-black/60"
+              label={streamTitle}
             />
           )}
         </div>
@@ -261,39 +283,61 @@ export const StreamViewer = ({ props }: any) => {
         )}
       >
         {/* Drag handle (mobile) */}
-        <div
-          className="flex cursor-grab items-center justify-center py-2 active:cursor-grabbing md:hidden"
+        <button
+          type="button"
+          aria-expanded={panelExpanded}
+          aria-label={panelExpanded ? "Collapse panel" : "Expand panel"}
+          className={`${focusRing} flex w-full cursor-grab items-center justify-center py-2 active:cursor-grabbing md:hidden`}
           onClick={() => setPanelExpanded(!panelExpanded)}
         >
-          <div className="h-1 w-8 rounded-full bg-white/20" />
-        </div>
+          <div
+            aria-hidden="true"
+            className="h-1 w-8 rounded-full bg-white/20"
+          />
+        </button>
 
         {/* Tab bar */}
-        <div className="relative flex flex-shrink-0 border-b border-white/[0.06]">
+        <div
+          role="tablist"
+          aria-label="Stream panel"
+          className="relative flex flex-shrink-0 border-b border-white/[0.06]"
+        >
           {TABS.map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              id={`stream-tab-${tab.id}`}
+              aria-selected={activeTab === tab.id}
+              aria-controls={`stream-panel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
                 "relative flex flex-1 items-center justify-center gap-1.5 px-3 py-3 transition-all md:py-3.5",
+                focusRing,
                 activeTab === tab.id
                   ? "text-white"
-                  : "text-white/35 hover:text-white/60"
+                  : "text-white/60 hover:text-white/80"
               )}
             >
-              {tab.icon}
+              <span aria-hidden="true">{tab.icon}</span>
               <span className="font-mono-semibold text-[10px] uppercase tracking-[0.15em] md:text-[11px]">
                 {tab.label}
               </span>
 
               {/* Active indicator */}
               {activeTab === tab.id && (
-                <div className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-neon-cyan transition-all" />
+                <div
+                  aria-hidden="true"
+                  className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-neon-cyan transition-all"
+                />
               )}
 
               {/* Product count badge */}
               {tab.id === "products" && featuredProducts.length > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neon-cyan/20 px-1 text-[9px] font-bold text-neon-cyan">
+                <span
+                  aria-label={`${featuredProducts.length} products`}
+                  className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-neon-cyan/20 px-1 text-[9px] font-bold text-neon-cyan"
+                >
                   {featuredProducts.length}
                 </span>
               )}
@@ -305,12 +349,20 @@ export const StreamViewer = ({ props }: any) => {
         <div className="flex-1 overflow-hidden">
           {/* Products tab */}
           {activeTab === "products" && (
-            <div className="flex h-full flex-col animate-fade-in">
+            <div
+              role="tabpanel"
+              id="stream-panel-products"
+              aria-labelledby="stream-tab-products"
+              className="flex h-full flex-col animate-fade-in"
+            >
               {/* Horizontal scroll on mobile, vertical list on desktop */}
               <div className="relative flex-1 overflow-y-auto scrollbar-hide">
                 {/* Mobile: horizontal product strip with fade edges */}
                 <div className="relative sm:hidden">
-                  <div className="pointer-events-none absolute right-0 top-0 z-10 h-full w-8 bg-gradient-to-l from-[#0a0a0a] to-transparent" />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-0 z-10 h-full w-8 bg-gradient-to-l from-[#0a0a0a] to-transparent"
+                  />
                   <div className="flex gap-3 overflow-x-auto px-3 py-3 scrollbar-hide">
                     {featuredProducts.map((product: any, i: number) => (
                       <div
@@ -348,7 +400,12 @@ export const StreamViewer = ({ props }: any) => {
 
           {/* Chat tab */}
           {activeTab === "chat" && (
-            <div className="h-full animate-fade-in">
+            <div
+              role="tabpanel"
+              id="stream-panel-chat"
+              aria-labelledby="stream-tab-chat"
+              className="h-full animate-fade-in"
+            >
               <StreamChat
                 streamId={streamId as string}
                 streamerName={streamerInfo.name}
@@ -358,7 +415,12 @@ export const StreamViewer = ({ props }: any) => {
 
           {/* Transcript tab */}
           {activeTab === "transcript" && (
-            <div className="h-full animate-fade-in">
+            <div
+              role="tabpanel"
+              id="stream-panel-transcript"
+              aria-labelledby="stream-tab-transcript"
+              className="h-full animate-fade-in"
+            >
               <StreamTranscript
                 streamId={streamId as string}
                 onSeek={handleSeek}

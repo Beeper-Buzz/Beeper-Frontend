@@ -13,6 +13,14 @@ _Gotchas:_
 
 - Does the backend (`dna-admin`) have menus, products, live streams
 - Do you have the backend url & api key in `.env`?
+- "Get the app" callouts (`components/AppCallout`) and the announcement bar read the `app_links`
+  and `announcement_bar` homepage sections from `dna-admin`. `NEXT_PUBLIC_IOS_APP_URL` and
+  `NEXT_PUBLIC_ANDROID_APP_URL` are a build-time fallback for the links. With no link at all,
+  nothing renders. Visitors who arrive with `?from=app` never see the callouts.
+- The Spree storefront key is `SPREE_ACCESS_TOKEN`, server-only: the browser calls
+  `/api/public/<route>` (`pages/api/public/[...path].ts`), which adds the key and forwards
+  read-only public requests (menus, live streams, the default store) to Spree. Never name it
+  `NEXT_PUBLIC_SPREE_ACCESS_TOKEN`: `NEXT_PUBLIC_*` values are inlined into the browser bundle.
 - The storefront chat widget and visitor tracking are off by default. `NEXT_PUBLIC_CHAT_ENABLED=true`
   turns on the chat bubble (`components/Chat`), which talks to dna-admin's
   `/api/v1/storefront/chat` endpoints directly on `NEXT_PUBLIC_SPREE_API_URL` (not through
@@ -170,6 +178,7 @@ make deploy-frontend
 ### Update Environment Variables
 
 The source of truth for env vars is **`.env.development`** (gitignored). The K8s cluster reads from `secrets.yml` (base64-encoded version of the same values).
+`secrets.yml` is gitignored and generated locally; never commit it (base64 is an encoding, not encryption).
 
 **Recommended workflow — use the sync script:**
 

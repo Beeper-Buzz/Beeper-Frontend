@@ -19,10 +19,11 @@ export const ResetPassword = () => {
   }, [router]);
 
   const SubmitButton = () => {
-    const { submitForm, isSubmitting } = useFormikContext();
+    // A plain submit button: the form's onSubmit runs Formik once.
+    const { isSubmitting } = useFormikContext();
     return (
       <Button
-        onClick={submitForm}
+        type="submit"
         disabled={isSubmitting}
         className="neon-btn w-full py-3"
       >
@@ -34,10 +35,11 @@ export const ResetPassword = () => {
   return (
     <div className="mx-4 my-6 sm:mx-auto sm:my-10 glass-panel w-full max-w-md p-6 sm:p-10">
       <button
+        type="button"
         onClick={handleBack}
-        className="mb-4 flex items-center gap-1.5 border-none bg-transparent p-0 font-body text-sm text-white/50 transition-colors hover:text-neon-cyan cursor-pointer"
+        className="mb-4 flex items-center gap-1.5 rounded-sm border-none bg-transparent p-0 font-body text-sm text-white/60 transition-colors hover:text-neon-cyan cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
       >
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back
       </button>
       <h1 className="mb-6 text-center font-microtechnic text-sm text-neon-cyan">
@@ -62,10 +64,13 @@ export const ResetPassword = () => {
             <div>
               <Field
                 type="email"
-                name="username"
+                name="email"
+                id="reset-password-email"
                 component={FormikInput}
                 label="Email"
                 placeholder="Email"
+                autoComplete="email"
+                aria-required="true"
               />
             </div>
             <SubmitButton />

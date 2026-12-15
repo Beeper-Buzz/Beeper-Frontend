@@ -25,7 +25,7 @@ const withResponsiveContext = (App: any, req: any) => {
     const isMobile = device.type === "mobile";
     return { width: isMobile ? 767 : 768 };
   })();
-  return (props: any) =>
+  const WithResponsiveContext = (props: any) =>
     typeof window !== "undefined" ? (
       <App {...props} />
     ) : (
@@ -37,6 +37,8 @@ const withResponsiveContext = (App: any, req: any) => {
         </ResponsiveContext.Provider>
       ) as React.ReactElement)
     );
+  WithResponsiveContext.displayName = "WithResponsiveContext";
+  return WithResponsiveContext;
 };
 
 class MyDocument extends Document {
@@ -97,7 +99,7 @@ class MyDocument extends Document {
       `;
 
     return (
-      <Html className="dark">
+      <Html lang={process.env.NEXT_PUBLIC_SITE_LANG || "en"} className="dark">
         <Head>
           <meta charSet="utf-8" />
           <meta name="description" content={siteDesc} />
@@ -181,10 +183,15 @@ class MyDocument extends Document {
             src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GOOGLE_PLACES_API_KEY}&libraries=places`}
           />
           <script dangerouslySetInnerHTML={{ __html: FacebookPixelObject }} />
+          <script
+            src="https://crm-api.instinct.is/js/external-tracking.js"
+            data-tracking-id={process.env.NEXT_PUBLIC_GHL_TRACKING_ID}
+          />
           <noscript>
             <img
               height="1"
               width="1"
+              alt=""
               style={{ display: "none" }}
               src={`https://www.facebook.com/tr?id=${tracking.FB_PIXEL_ID}&ev=PageView&noscript=1`}
             />

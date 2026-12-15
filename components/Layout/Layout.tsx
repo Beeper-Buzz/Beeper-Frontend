@@ -16,7 +16,7 @@ export const Layout: React.FC<LayoutProps> = ({
   return (
     <>
       {background}
-      <main className="flex-1">
+      <div className="flex-1">
         {children}
         <Footer
           footerData={{
@@ -24,7 +24,7 @@ export const Layout: React.FC<LayoutProps> = ({
             columns
           }}
         />
-      </main>
+      </div>
     </>
   );
 };

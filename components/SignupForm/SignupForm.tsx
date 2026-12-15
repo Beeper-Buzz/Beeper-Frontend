@@ -1,4 +1,4 @@
-import React, { useState, useCallback, createRef } from "react";
+import React, { useState, useCallback, createRef, useRef } from "react";
 import { useRouter } from "next/router";
 import { Carousel } from "react-responsive-carousel";
 import { Formik, Form, Field, useFormikContext } from "formik";
@@ -15,7 +15,12 @@ import {
   FormikPassword,
   FormikCheckbox
 } from "@components/FormikWrappers";
-import { Button } from "@components/ui";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle
+} from "@components/ui";
 import { ElectronicSignaturesModal } from "@components/Terms/ElectronicSignaturesModal";
 import { FinancialPrivacyModal } from "@components/Terms/FinancialPrivacyModal";
 
@@ -32,11 +37,24 @@ export const SignupForm = () => {
   const [reportingTerms, setReportingCheckbox] = useState(false);
   const [authorizeTerms, setAuthorizeCheckbox] = useState(false);
 
+  // The terms dialogs open from buttons outside a DialogTrigger, so focus is
+  // returned to the opening button by hand when they close.
+  const modalOpener = useRef<HTMLElement | null>(null);
+  const rememberOpener = () => {
+    modalOpener.current = document.activeElement as HTMLElement | null;
+  };
+  const restoreFocus = (e: Event) => {
+    e.preventDefault();
+    modalOpener.current?.focus();
+  };
+
   const toggleSignatureModal = () => {
+    rememberOpener();
     setOpenSignatureModal(!openSignatureModal);
   };
 
   const togglePrivacyModal = () => {
+    rememberOpener();
     setOpenPrivacyModal(!openPrivacyModal);
   };
 
@@ -76,28 +94,38 @@ export const SignupForm = () => {
         <Formik
           initialValues={signupForm.fields}
           validationSchema={signupForm.validate}
-          onSubmit={(values, { setSubmitting }) => {
+          onSubmit={(values, { setSubmitting, setStatus }) => {
             setSubmitting(true);
-            register(values)
-              .then((res: any) => {
-                console.log("LOGIN SUCCESS: ", res);
+            setStatus(undefined);
+            // Spree's account endpoint takes { user: { email, password, password_confirmation } }.
+            register({
+              user: {
+                email: values.email,
+                password: values.password,
+                password_confirmation: values.passwordConfirm
+              }
+            })
+              .then(() => {
                 setSubmitting(false);
                 router.push("/");
               })
               .catch((e: any) => {
-                constants.IS_DEBUG && console.log("LOGIN FAIL: ", e);
+                constants.IS_DEBUG && console.log("SIGNUP FAIL: ", e);
+                setStatus(
+                  e?.message || "We couldn't create your account. Try again."
+                );
                 setSubmitting(false);
               });
           }}
         >
-          {({ isSubmitting, handleSubmit }) => (
+          {({ isSubmitting, handleSubmit, status }) => (
             <Form className="glass-panel w-full p-5 sm:p-8">
               <button
                 type="button"
                 onClick={handleBack}
-                className="mb-3 flex items-center gap-1.5 border-none bg-transparent p-0 font-body text-sm text-white/50 transition-colors hover:text-neon-cyan cursor-pointer"
+                className="mb-3 flex items-center gap-1.5 border-none bg-transparent p-0 font-body text-sm text-white/60 transition-colors hover:text-neon-cyan cursor-pointer rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Back
               </button>
               <TipBot speech={speechMarkup()} />
@@ -114,8 +142,11 @@ export const SignupForm = () => {
                     <Field
                       name="email"
                       id="email"
+                      type="email"
                       component={FormikInput}
                       label="Email"
+                      autoComplete="email"
+                      aria-required="true"
                     />
                   </div>
 
@@ -125,6 +156,8 @@ export const SignupForm = () => {
                       id="password"
                       component={FormikPassword}
                       label="Password"
+                      autoComplete="new-password"
+                      aria-required="true"
                     />
                   </div>
 
@@ -134,6 +167,8 @@ export const SignupForm = () => {
                       id="passwordConfirm"
                       component={FormikPassword}
                       label="Re-type Password"
+                      autoComplete="new-password"
+                      aria-required="true"
                     />
                   </div>
                 </div>
@@ -146,8 +181,24 @@ export const SignupForm = () => {
                     showThumbs={false}
                     selectedItem={currentSlide}
                     onChange={setCurrentSlide}
+                    // The library's dots are <li role="button">, which is not
+                    // allowed in a list; a real button inside each dot is.
+                    renderIndicator={(onClick, isSelected, index, label) => (
+                      <li
+                        key={index}
+                        className={`dot${isSelected ? " selected" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          onClick={onClick}
+                          aria-label={`${label} ${index + 1}`}
+                          aria-current={isSelected ? "true" : undefined}
+                          className="block h-full w-full cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                        />
+                      </li>
+                    )}
                   >
-                    <div className="flex items-start gap-3 text-left">
+                    <div className="flex items-start gap-3 pb-8 text-left">
                       <Field type="checkbox" name="acceptPrivacyTerms">
                         {(formikProps: any) => (
                           <FormikCheckbox
@@ -158,7 +209,8 @@ export const SignupForm = () => {
                           />
                         )}
                       </Field>
-                      <span
+                      <label
+                        htmlFor="acceptPrivacyTerms"
                         className={`font-body text-sm ${
                           privacyTerms ? "text-white" : "text-white/50"
                         }`}
@@ -167,14 +219,14 @@ export const SignupForm = () => {
                         <button
                           type="button"
                           onClick={togglePrivacyModal}
-                          className="cursor-pointer border-none bg-transparent p-0 font-semibold text-neon-cyan underline"
+                          className="cursor-pointer rounded-sm border-none bg-transparent p-0 font-semibold text-neon-cyan underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                         >
                           Privacy Policy
                         </button>
                         .
-                      </span>
+                      </label>
                     </div>
-                    <div className="flex items-start gap-3 text-left">
+                    <div className="flex items-start gap-3 pb-8 text-left">
                       <Field type="checkbox" name="acceptReportingTerms">
                         {(formikProps: any) => (
                           <FormikCheckbox
@@ -185,7 +237,8 @@ export const SignupForm = () => {
                           />
                         )}
                       </Field>
-                      <span
+                      <label
+                        htmlFor="acceptReportingTerms"
                         className={`font-body text-sm ${
                           reportingTerms ? "text-white" : "text-white/50"
                         }`}
@@ -194,15 +247,24 @@ export const SignupForm = () => {
                         <button
                           type="button"
                           onClick={toggleSignatureModal}
-                          className="cursor-pointer border-none bg-transparent p-0 font-semibold text-neon-cyan underline"
+                          className="cursor-pointer rounded-sm border-none bg-transparent p-0 font-semibold text-neon-cyan underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                         >
                           Terms &amp; Conditions
                         </button>
-                      </span>
+                      </label>
                     </div>
                   </Carousel>
                 </div>
               </div>
+
+              {status && (
+                <p
+                  role="alert"
+                  className="mt-6 rounded-md border border-neon-pink/30 bg-neon-pink/10 px-4 py-3 text-center font-body text-sm text-neon-pink"
+                >
+                  {status}
+                </p>
+              )}
 
               {/* Submit */}
               <div className="mt-6 flex justify-center">
@@ -219,46 +281,45 @@ export const SignupForm = () => {
         </Formik>
       </div>
 
-      {/* Modals */}
-      {openSignatureModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-          onClick={toggleSignatureModal}
+      {/* Modals: the Dialog primitive traps focus, closes on Escape and
+          returns focus to the button that opened it. */}
+      <Dialog open={openSignatureModal} onOpenChange={setOpenSignatureModal}>
+        <DialogContent
+          aria-describedby={undefined}
+          onCloseAutoFocus={restoreFocus}
+          className="max-h-[80vh] max-w-2xl overflow-y-auto border-glass-border bg-surface-deep p-6"
         >
-          <div
-            className="glass-panel max-h-[80vh] w-full max-w-2xl overflow-y-auto bg-surface-deep p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <ElectronicSignaturesModal />
+          <DialogTitle className="sr-only">Terms &amp; Conditions</DialogTitle>
+          <ElectronicSignaturesModal />
+          <DialogClose asChild>
             <button
-              onClick={toggleSignatureModal}
-              className="neon-btn mt-4 w-full"
+              type="button"
+              className="neon-btn mt-4 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
             >
               Close
             </button>
-          </div>
-        </div>
-      )}
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
 
-      {openPrivacyModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
-          onClick={togglePrivacyModal}
+      <Dialog open={openPrivacyModal} onOpenChange={setOpenPrivacyModal}>
+        <DialogContent
+          aria-describedby={undefined}
+          onCloseAutoFocus={restoreFocus}
+          className="max-h-[80vh] max-w-2xl overflow-y-auto border-glass-border bg-surface-deep p-6"
         >
-          <div
-            className="glass-panel max-h-[80vh] w-full max-w-2xl overflow-y-auto bg-surface-deep p-6"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <FinancialPrivacyModal />
+          <DialogTitle className="sr-only">Privacy Policy</DialogTitle>
+          <FinancialPrivacyModal />
+          <DialogClose asChild>
             <button
-              onClick={togglePrivacyModal}
-              className="neon-btn mt-4 w-full"
+              type="button"
+              className="neon-btn mt-4 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
             >
               Close
             </button>
-          </div>
-        </div>
-      )}
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

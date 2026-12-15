@@ -66,13 +66,18 @@ const Newsletter: React.FC<NewsletterProps> = () => {
           onSubmit={handleSubmit}
           className="mx-auto flex max-w-md flex-col gap-3 sm:flex-row"
         >
+          <label htmlFor="newsletter-email" className="sr-only">
+            Email address
+          </label>
           <input
+            id="newsletter-email"
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="your@email.com"
             required
-            className="neon-focus flex-1 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 font-title text-sm text-white placeholder:text-gray-500"
+            className="neon-focus flex-1 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 font-title text-sm text-white placeholder:text-gray-400"
           />
           <button
             type="submit"
@@ -85,13 +90,17 @@ const Newsletter: React.FC<NewsletterProps> = () => {
 
         {/* Status messages */}
         {status === "error" && (
-          <p className="mt-4 font-title text-xs text-red-400">{message}</p>
+          <p role="alert" className="mt-4 font-title text-xs text-red-400">
+            {message}
+          </p>
         )}
         {status === "success" && (
-          <p className="mt-4 font-title text-xs text-neon-cyan">{message}</p>
+          <p role="status" className="mt-4 font-title text-xs text-neon-cyan">
+            {message}
+          </p>
         )}
 
-        <p className="mt-6 font-title text-[0.65rem] text-gray-600">
+        <p className="mt-6 font-title text-[0.65rem] text-gray-400">
           No spam, ever. Unsubscribe anytime.
         </p>
       </motion.div>

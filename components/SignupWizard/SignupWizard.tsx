@@ -390,9 +390,9 @@ export const SignupWizard = () => {
                   <button
                     type="button"
                     onClick={handleBack}
-                    className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 font-title text-xs text-white/60 transition-all hover:border-white/[0.15] hover:text-white"
+                    className="flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 font-title text-xs text-white/60 transition-all hover:border-white/[0.15] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                   >
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Back
                   </button>
                 ) : (
@@ -412,7 +412,7 @@ export const SignupWizard = () => {
                     className="neon-btn flex items-center gap-1.5 text-xs"
                   >
                     {isFirst ? "Get Started" : "Next"}
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
