@@ -24,7 +24,8 @@ if (dsn) {
     // The storefront renders customer addresses and order contents; do not let
     // the SDK attach request bodies, cookies or IPs on its own.
     sendDefaultPii: false,
-    // Review email links carry a secret token in the URL (/review/[token]).
+    // Review link pages carry a secret token in their URL, which also shows
+    // up in breadcrumbs, request URLs and HTTP spans (config/tracking.ts).
     beforeSend: redactSentryEvent,
     beforeSendTransaction: redactSentryEvent,
     beforeBreadcrumb: redactSentryBreadcrumb

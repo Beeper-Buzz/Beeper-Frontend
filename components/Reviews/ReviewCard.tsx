@@ -5,6 +5,7 @@ import {
   describeBipolar,
   formatReviewDate,
   pluralize,
+  reviewAnchorId,
   STORE_NAME
 } from "@lib/reviews";
 import type {
@@ -57,8 +58,9 @@ export const ReviewCard = ({
 
   return (
     <article
-      id={`review-${review.id}`}
-      className="m-0 grid max-w-none gap-3 border-t border-glass-border py-6 sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:gap-6"
+      id={reviewAnchorId(review.id)}
+      tabIndex={-1}
+      className="m-0 grid max-w-none scroll-mt-24 gap-3 border-t border-glass-border py-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand sm:grid-cols-[minmax(0,180px)_minmax(0,1fr)] sm:gap-6"
     >
       <div className="grid content-start gap-1.5 font-body text-sm">
         <span className="font-title text-sm text-white">

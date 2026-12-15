@@ -16,7 +16,7 @@ if (dsn) {
       "development",
     tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE ?? 0.1),
     sendDefaultPii: false,
-    // Review email links carry a secret token in the URL (/review/[token]).
+    // Never send a review link token (config/tracking.ts).
     beforeSend: redactSentryEvent,
     beforeSendTransaction: redactSentryEvent,
     beforeBreadcrumb: redactSentryBreadcrumb
